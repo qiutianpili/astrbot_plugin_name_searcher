@@ -2097,6 +2097,22 @@ class NameSearcherPluginTests(unittest.TestCase):
                 self.assertIn(marker, html)
             self.assertNotIn("noopener', DOC", html)
 
+    def test_panel_1_14_sections_ponder_and_logo(self):
+        root = Path(main.__file__).parent
+        svg = (root / "logo.svg").read_text(encoding="utf-8")
+        self.assertIn("<svg", svg)
+        png = (root / "logo.png").read_bytes()
+        self.assertEqual(png[:8], b"\x89PNG\r\n\x1a\n")
+        self.assertEqual((int.from_bytes(png[16:20], "big"), int.from_bytes(png[20:24], "big")), (256, 256))
+        html = (root / "pages/name-searcher/index.html").read_text(encoding="utf-8")
+        for marker in ('data-page="overview"', 'data-page="find"', 'data-page="library"', 'data-page="settings"', 'data-ponder="import"',
+                       'data-ponder="setPortal"', "window.__nsPonder", "pd-capsule", 'id="shaDialog"', 'class="logo"', 'rel="icon"',
+                       "prefers-reduced-motion", "prefers-color-scheme: dark"):
+            self.assertIn(marker, html)
+        # the duplicate "已选择" stat is gone and nothing relies on modal prompts inside the sandboxed iframe
+        for removed in ('id="statSelected"', "window.prompt(", "window.confirm(", "alert("):
+            self.assertNotIn(removed, html)
+
     def test_store_bulk_delete_and_clear_remove_downloaded_files(self):
         plugin = make_plugin(self.temp_path)
         records = [

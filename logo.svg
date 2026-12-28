@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="256" height="256" role="img" aria-label="姓名文件查找器">
+  <title>姓名文件查找器</title>
+  <rect width="64" height="64" rx="15" fill="#1c1c20"/>
+  <path d="M14 13a4 4 0 0 1 4-4h16.5L45 19.5V45a4 4 0 0 1-4 4H18a4 4 0 0 1-4-4z" fill="#f4f4f5"/>
+  <path d="M34.5 9v7.5a3 3 0 0 0 3 3H45z" fill="#c4c4cc"/>
+  <rect x="19" y="19" width="10" height="3" rx="1.5" fill="#a1a1aa"/>
+  <rect x="19" y="26" width="17" height="3" rx="1.5" fill="#a1a1aa"/>
+  <rect x="19" y="33" width="8" height="3" rx="1.5" fill="#a1a1aa"/>
+  <path d="M47.5 47.5l7 7" stroke="#ffb224" stroke-width="5.5" stroke-linecap="round"/>
+  <circle cx="40" cy="40" r="11" fill="#1c1c20" stroke="#ffb224" stroke-width="4"/>
+  <circle cx="40" cy="37" r="3.3" fill="#ffb224"/>
+  <path d="M34.2 46.2a5.8 5.8 0 0 1 11.6 0z" fill="#ffb224"/>
+</svg>

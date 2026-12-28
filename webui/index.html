@@ -4,392 +4,602 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Name Searcher | 文件资料库</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%231c1c20'/%3E%3Cpath d='M14 13a4 4 0 0 1 4-4h16.5L45 19.5V45a4 4 0 0 1-4 4H18a4 4 0 0 1-4-4z' fill='%23f4f4f5'/%3E%3Cpath d='M34.5 9v7.5a3 3 0 0 0 3 3H45z' fill='%23c4c4cc'/%3E%3Crect x='19' y='19' width='10' height='3' rx='1.5' fill='%23a1a1aa'/%3E%3Crect x='19' y='26' width='17' height='3' rx='1.5' fill='%23a1a1aa'/%3E%3Crect x='19' y='33' width='8' height='3' rx='1.5' fill='%23a1a1aa'/%3E%3Cpath d='M47.5 47.5l7 7' stroke='%23ffb224' stroke-width='5.5' stroke-linecap='round'/%3E%3Ccircle cx='40' cy='40' r='11' fill='%231c1c20' stroke='%23ffb224' stroke-width='4'/%3E%3Ccircle cx='40' cy='37' r='3.3' fill='%23ffb224'/%3E%3Cpath d='M34.2 46.2a5.8 5.8 0 0 1 11.6 0z' fill='%23ffb224'/%3E%3C/svg%3E">
   <style>
-    /* Hark pro — Hark 设计语言（与 Hark Books 同源的 tokens） */
+    /* Folia 设置窗口风格（1.14.0）：中性窗口 + 白卡片，文字色由 --text-primary 按比例混出，按钮由强调色驱动 */
     :root {
-      --sans: "GT Standard", "Geist", -apple-system, BlinkMacSystemFont, "Helvetica Neue", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
-      --r-xs: 8px; --r-s: 12px; --r-m: 16px; --r-l: 24px; --r-pill: 100px;
-      --ease-out: cubic-bezier(0.23, 1, 0.32, 1); --dur: 160ms;
-      --orange: #ff4d00; --orange-soft: #ff4d0026; --green: #00a665;
-      --hero: #161f39; --hero-text: #f5f5f7; --hero-muted: #f5f5f7cc;
       color-scheme: light;
-      --text-primary: #1d1d1f; --text-secondary: #636366; --text-tertiary: #1d1d1f4d;
-      --fill-primary: #1d1d1f; --fill-on: #f5f5f7; --fill-tertiary: #e8e8ea; --fill-card: #ffffff;
-      --red: #da2f35; --red-soft: #da2f3514;
-      --stroke: #1d1d1f24; --stroke-2: #1d1d1f12; --wash: #1d1d1f0d;
-      --shadow: 0 8px 40px #1d1d1f1f; --soft: 0 1px 2px #1d1d1f0f, 0 6px 24px #1d1d1f0f;
+      --sans: "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+      --text-primary: #18181b;
+      --win: #f3f3f4; --side: #e9e9eb; --card: #ffffff; --menu: #ffffff; --raise: #ffffff; --knob: #ffffff; --pv: #ececef;
+      --ok: #1e9a5c; --warn: #b97a10; --err: #d04444;
+      --accent: #18181b; --on-accent: #ffffff; --brand: #ffb224;
+      --t1: var(--text-primary);
+      --t2: color-mix(in srgb, var(--text-primary) 62%, transparent);
+      --t3: color-mix(in srgb, var(--text-primary) 42%, transparent);
+      --line: color-mix(in srgb, var(--text-primary) 8%, transparent);
+      --line2: color-mix(in srgb, var(--text-primary) 16%, transparent);
+      --fill: color-mix(in srgb, var(--text-primary) 7%, transparent);
+      --fill2: color-mix(in srgb, var(--text-primary) 12%, transparent);
+      --track: color-mix(in srgb, var(--text-primary) 17%, transparent);
+      --err-soft: color-mix(in srgb, var(--err) 11%, transparent);
+      --warn-soft: color-mix(in srgb, var(--warn) 15%, transparent);
+      --ok-soft: color-mix(in srgb, var(--ok) 13%, transparent);
+      --pd-veil: rgba(243, 243, 244, .9);
+      --shadow: 0 0 0 1px var(--line2), 0 10px 28px rgba(0, 0, 0, .16);
+      --dur-fast: .12s; --dur-move: .22s; --dur-unfold: .3s;
+      --ease-out: cubic-bezier(.22, 1, .36, 1); --ease-std: cubic-bezier(.4, 0, .2, 1); --ease-travel: cubic-bezier(.65, 0, .35, 1);
+      --pd-quick: 120ms; --pd-base: 200ms; --pd-enter: 280ms; --pd-move: 420ms; --rise: 6px;
     }
     @media (prefers-color-scheme: dark) {
       :root:not([data-theme="light"]) {
-        color-scheme: dark;
-        --text-primary: #f5f5f7; --text-secondary: #a1a1a6; --text-tertiary: #f5f5f74d;
-        --fill-primary: #f5f5f7; --fill-on: #1d1d1f; --fill-tertiary: #2a2a2d; --fill-card: #242427;
-        --red: #f1555b; --red-soft: #f1555b1f;
-        --stroke: #f5f5f724; --stroke-2: #f5f5f712; --wash: #f5f5f70d;
-        --shadow: 0 8px 40px #0000004d; --soft: 0 1px 2px #00000033, 0 6px 24px #00000026;
+        color-scheme: dark; --text-primary: #f4f4f5;
+        --win: #1a1a1d; --side: #141416; --card: #232327; --menu: #2b2b30; --raise: #45454c; --knob: #ececee; --pv: #151517;
+        --ok: #56c98d; --warn: #e3a949; --err: #ef6f6f; --accent: #f4f4f5; --on-accent: #17171a;
+        --pd-veil: rgba(11, 11, 13, .9); --shadow: 0 0 0 1px var(--line2), 0 10px 28px rgba(0, 0, 0, .45);
       }
     }
     :root[data-theme="dark"] {
-      color-scheme: dark;
-      --text-primary: #f5f5f7; --text-secondary: #a1a1a6; --text-tertiary: #f5f5f74d;
-      --fill-primary: #f5f5f7; --fill-on: #1d1d1f; --fill-tertiary: #2a2a2d; --fill-card: #242427;
-      --red: #f1555b; --red-soft: #f1555b1f;
-      --stroke: #f5f5f724; --stroke-2: #f5f5f712; --wash: #f5f5f70d;
-      --shadow: 0 8px 40px #0000004d; --soft: 0 1px 2px #00000033, 0 6px 24px #00000026;
+      color-scheme: dark; --text-primary: #f4f4f5;
+      --win: #1a1a1d; --side: #141416; --card: #232327; --menu: #2b2b30; --raise: #45454c; --knob: #ececee; --pv: #151517;
+      --ok: #56c98d; --warn: #e3a949; --err: #ef6f6f; --accent: #f4f4f5; --on-accent: #17171a;
+      --pd-veil: rgba(11, 11, 13, .9); --shadow: 0 0 0 1px var(--line2), 0 10px 28px rgba(0, 0, 0, .45);
+    }
+    @supports not (color: color-mix(in srgb, red 50%, transparent)) {
+      :root { --t2: rgba(24,24,27,.62); --t3: rgba(24,24,27,.42); --line: rgba(24,24,27,.08); --line2: rgba(24,24,27,.16); --fill: rgba(24,24,27,.07); --fill2: rgba(24,24,27,.12); --track: rgba(24,24,27,.17); --err-soft: rgba(208,68,68,.11); --warn-soft: rgba(185,122,16,.15); --ok-soft: rgba(30,154,92,.13); }
+      @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --t2: rgba(244,244,245,.62); --t3: rgba(244,244,245,.42); --line: rgba(244,244,245,.08); --line2: rgba(244,244,245,.16); --fill: rgba(244,244,245,.07); --fill2: rgba(244,244,245,.12); --track: rgba(244,244,245,.17); } }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      :root { --dur-fast: 0s; --dur-move: 0s; --dur-unfold: 0s; --pd-quick: 120ms; --pd-base: 120ms; --pd-enter: 120ms; --pd-move: 0ms; --rise: 0px; --ease-out: linear; --ease-travel: linear; }
     }
     * { box-sizing: border-box; }
-    body { margin: 0; min-height: 100vh; background: var(--fill-on); color: var(--text-primary); font: 400 15px/1.3 var(--sans); -webkit-font-smoothing: antialiased; }
+    html { -webkit-text-size-adjust: 100%; }
+    body { margin: 0; min-height: 100vh; background: var(--win); color: var(--t1); font: 400 14px/1.45 var(--sans); -webkit-font-smoothing: antialiased; }
     button, input, textarea, select { font: inherit; color: inherit; }
     button { cursor: pointer; }
-    h1, h2, p { margin: 0; }
-    :focus-visible { outline: 2px solid var(--fill-primary); outline-offset: 2px; }
-    ::-webkit-scrollbar { width: 10px; height: 10px; }
-    ::-webkit-scrollbar-thumb { background: var(--stroke); border-radius: 10px; border: 3px solid transparent; background-clip: content-box; }
-    .app-shell { max-width: 1280px; margin: 0 auto; padding: 24px 28px 48px; }
-
-    /* hero */
-    .topbar { position: relative; overflow: hidden; display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; padding: 28px 30px; margin-bottom: 16px; border-radius: var(--r-l); background: var(--hero); color: var(--hero-text); box-shadow: var(--shadow); }
-    .topbar::before { content: ""; position: absolute; width: 420px; height: 420px; right: -120px; top: -220px; border-radius: 50%; background: radial-gradient(circle, #ff4d0059, transparent 65%); pointer-events: none; }
-    .topbar > * { position: relative; }
-    .eyebrow { display: inline-flex; align-items: center; gap: 8px; font: 500 12px/1.3 var(--sans); letter-spacing: .02em; color: var(--hero-muted); margin-bottom: 10px; }
-    .eyebrow::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #a1a1a6; transition: background .3s ease; }
-    .eyebrow.online::before { background: var(--green); animation: breathe 2.4s ease-in-out infinite; }
-    .eyebrow.offline::before { background: var(--red); box-shadow: 0 0 0 3px #da2f3533; animation: none; }
-    @keyframes breathe { 0%, 100% { opacity: 1; box-shadow: 0 0 0 0 #00a66599; } 50% { opacity: .45; box-shadow: 0 0 0 5px #00a66500; } }
-    @media (prefers-reduced-motion: reduce) { .eyebrow.online::before { animation: none; } }
-    h1 { font: 500 clamp(28px, 3.6vw, 40px)/1.15 var(--sans); letter-spacing: -.01em; }
-    .subtitle { margin-top: 8px; font-size: 14px; color: var(--hero-muted); }
-    .connection { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: var(--r-pill); background: #f5f5f71a; border: 1px solid #f5f5f726; backdrop-filter: blur(50px) saturate(1.6); white-space: nowrap; }
-    .connection-label { font: 500 12px/1.3 var(--sans); color: var(--hero-text); }
-    .hero-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
-    .pause-toggle { min-height: 36px; padding: 0 16px; border-radius: var(--r-pill); border: 1px solid #f5f5f726; background: #f5f5f71a; color: #f5f5f7; font: 600 14px/1 var(--sans); cursor: pointer; backdrop-filter: blur(50px) saturate(1.6); transition: background var(--dur) var(--ease-out), transform var(--dur) var(--ease-out); }
-    .pause-toggle:hover { background: #f5f5f733; }
-    .pause-toggle:active { transform: scale(.97); }
-    .pause-toggle[aria-pressed="true"] { background: #ff9f0a; border-color: #ff9f0a; color: #1d1d1f; }
-    .pause-toggle.stop { color: #ff6961; }
-    .pause-toggle.stop.armed { background: #da2f35; border-color: #da2f35; color: #fff; }
-    .pause-toggle:disabled { opacity: .6; cursor: progress; }
-    .eyebrow.paused::before { background: #ff9f0a; box-shadow: 0 0 0 3px #ff9f0a33; animation: none; }
-    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #a1a1a6; flex: none; }
-    .status-dot.online { background: var(--green); box-shadow: 0 0 0 4px #00a66533; }
-    .status-dot.offline { background: var(--red); box-shadow: 0 0 0 4px #da2f3533; }
-
-    /* stats */
-    .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px; }
-    .stat { padding: 18px 20px; border-radius: var(--r-m); background: var(--fill-card); border: 1px solid var(--stroke-2); box-shadow: var(--soft); }
-    .stat-label { font: 500 13px/1.3 var(--sans); color: var(--text-secondary); }
-    .stat-value { margin-top: 10px; font: 500 30px/1 var(--sans); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
-    .stat-hint { margin-top: 8px; font-size: 12px; color: var(--text-secondary); }
-
-    /* progress */
-    .capture-progress { display: grid; grid-template-columns: minmax(200px, .8fr) minmax(260px, 1.6fr); gap: 16px; align-items: center; padding: 16px 20px; margin-bottom: 16px; border-radius: var(--r-m); background: var(--fill-card); border: 1px solid var(--stroke-2); box-shadow: var(--soft); }
-    .progress-title { display: flex; align-items: baseline; gap: 10px; }
-    .progress-title strong { font: 500 14px/1.3 var(--sans); }
-    .progress-percent { font: 500 20px/1 var(--sans); color: var(--orange); font-variant-numeric: tabular-nums; }
-    .progress-meta, .progress-files { margin-top: 6px; font-size: 12px; line-height: 1.5; color: var(--text-secondary); }
-    .progress-meter { -webkit-appearance: none; appearance: none; width: 100%; height: 6px; border: 0; border-radius: var(--r-pill); background: var(--fill-tertiary); overflow: hidden; }
-    .progress-meter::-webkit-progress-bar { background: var(--fill-tertiary); border-radius: var(--r-pill); }
-    .progress-meter::-webkit-progress-value { background: var(--fill-primary); border-radius: var(--r-pill); transition: width .3s var(--ease-out); }
-    .progress-meter::-moz-progress-bar { background: var(--fill-primary); border-radius: var(--r-pill); }
-
-    /* workbench */
-    .finder { margin-bottom: 16px; border-radius: var(--r-l); background: var(--fill-card); border: 1px solid var(--stroke-2); box-shadow: var(--soft); overflow: hidden; }
-    .finder-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; padding: 18px 20px 0; }
-    .finder-hint { font-size: 12px; color: var(--text-secondary); }
-    .finder .toolbar { border-bottom: 0; }
-    .find-summary { padding: 0 20px 10px; font-size: 13px; color: var(--text-secondary); }
-    .find-results { display: grid; gap: 8px; padding: 0 16px 16px; max-height: 420px; overflow: auto; }
-    .find-results:empty { display: none; }
-    .find-row { padding: 12px 14px; border-radius: var(--r-m); background: var(--fill-on); border: 1px solid var(--stroke-2); }
-    .find-name { display: flex; align-items: baseline; gap: 8px; font: 600 15px/1.3 var(--sans); }
-    .find-count { font: 500 12px/1 var(--sans); color: var(--text-secondary); }
-    .find-files { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-    .find-chip { max-width: 100%; padding: 6px 12px; border-radius: var(--r-pill); border: 1px solid var(--stroke); background: var(--fill-card); color: var(--text-primary); font: 500 12px/1.3 var(--sans); cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: background var(--dur) var(--ease-out); }
-    .find-chip:hover { background: var(--fill-tertiary); }
-    .find-line { margin-top: 6px; font-size: 12px; color: var(--text-secondary); overflow-wrap: anywhere; }
-    .find-empty { padding: 4px 4px 0; font-size: 13px; color: var(--text-secondary); }
-    .portal-status { margin-top: 12px; display: grid; gap: 8px; font-size: 13px; color: var(--text-secondary); }
-    .portal-status:empty { display: none; }
-    .portal-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-    .portal-table { width: 100%; border-collapse: collapse; font-size: 12px; }
-    .portal-table th, .portal-table td { padding: 6px 8px; text-align: left; border-bottom: 1px solid var(--stroke-2); color: var(--text-primary); overflow-wrap: anywhere; }
-    .portal-table th { color: var(--text-secondary); font-weight: 500; }
-    .portal-sub { font: 600 13px/1.4 var(--sans); color: var(--text-primary); margin-top: 6px; }
-    .portal-audit-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .portal-table tr[hidden] { display: none; }
-    .portal-table td:last-child { white-space: nowrap; }
-    .workbench { border-radius: var(--r-l); background: var(--fill-card); border: 1px solid var(--stroke-2); box-shadow: var(--soft); overflow: hidden; }
-    .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 14px 16px; border-bottom: 1px solid var(--stroke-2); }
-    .search { position: relative; flex: 1 1 260px; min-width: 200px; }
-    .search input { width: 100%; height: 36px; padding: 0 14px 0 36px; border-radius: var(--r-pill); border: 1px solid transparent; background: var(--fill-tertiary); transition: border-color var(--dur), background var(--dur); }
-    .search input:focus { outline: none; border-color: var(--stroke); background: var(--fill-card); }
-    .search-mark { position: absolute; left: 14px; top: 8px; color: var(--text-secondary); }
-    .filter-control { font-size: 12px; color: var(--text-secondary); }
-    .filter-select { height: 36px; padding: 0 30px 0 14px; border-radius: var(--r-pill); border: 1px solid var(--stroke); background: var(--fill-card); }
-    .button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 36px; padding: 0 16px; border-radius: var(--r-pill); border: 1px solid var(--stroke); background: var(--fill-card); font: 500 14px/1 var(--sans); text-decoration: none; color: var(--text-primary); transition: background var(--dur) var(--ease-out), transform var(--dur) var(--ease-out); }
-    .button:hover { background: var(--wash); }
-    .button:active { transform: scale(.97); }
-    .button.primary { background: var(--fill-primary); border-color: var(--fill-primary); color: var(--fill-on); }
-    .button.primary:hover { opacity: .88; background: var(--fill-primary); }
-    .button.danger { color: var(--red); border-color: transparent; background: var(--red-soft); }
-    .button.danger:hover { background: var(--red-soft); filter: brightness(.96); }
-    .button:disabled { opacity: .4; cursor: not-allowed; transform: none; }
-    .button .count { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: var(--r-pill); background: var(--red); color: #fff; font-size: 11px; }
-    .toolbar-note { margin-left: auto; font-size: 12px; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+    h1, h2, h3, p { margin: 0; }
+    [hidden] { display: none !important; }
+    :focus-visible:not(input, textarea, select) { outline: 2px solid var(--accent); outline-offset: 2px; }
+    ::-webkit-scrollbar { width: 12px; height: 12px; }
+    ::-webkit-scrollbar-thumb { border: 4px solid transparent; border-radius: 6px; background: var(--fill2); background-clip: content-box; }
+    ::-webkit-scrollbar-track { background: transparent; }
     .visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    svg.i { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
-    .list-head, .file-card { display: grid; grid-template-columns: 30px minmax(220px, 1.8fr) minmax(80px, .6fr) minmax(90px, .6fr) minmax(140px, .9fr) 76px; gap: 14px; align-items: center; padding: 0 20px; }
-    .list-head { padding-top: 12px; padding-bottom: 10px; font: 500 12px/1.3 var(--sans); color: var(--text-secondary); }
-    .sort-button { justify-self: start; display: inline-flex; align-items: center; gap: 4px; padding: 2px 6px; margin-left: -6px; border: 0; border-radius: 6px; background: none; font: inherit; color: inherit; cursor: pointer; }
-    .sort-button:hover, .sort-button:focus-visible { color: var(--text); background: var(--orange-soft); outline: none; }
-    .sort-button[data-sort="asc"], .sort-button[data-sort="desc"] { color: var(--text); }
+    /* ---- 窗口 */
+    .app-shell { max-width: 1240px; margin: 0 auto; padding: 18px 22px 40px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 2px 2px 16px; }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .logo { width: 40px; height: 40px; flex: none; border-radius: 10px; box-shadow: 0 0 0 1px var(--line); }
+    .brand h1 { font: 600 18px/1.25 var(--sans); letter-spacing: -.01em; }
+    .eyebrow { display: flex; align-items: center; gap: 6px; margin-top: 2px; font-size: 12px; color: var(--t2); white-space: nowrap; }
+    .eyebrow::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--t3); transition: background var(--dur-move) var(--ease-std); }
+    .eyebrow.online::before { background: var(--ok); animation: breathe 2.4s ease-in-out infinite; }
+    .eyebrow.offline::before { background: var(--err); animation: none; }
+    .eyebrow.paused::before { background: var(--warn); animation: none; }
+    @keyframes breathe { 0%, 100% { opacity: 1; } 50% { opacity: .4; } }
+    @media (prefers-reduced-motion: reduce) { .eyebrow.online::before { animation: none; } }
+    .status-dot { display: none; }
+    .top-actions { display: flex; align-items: center; gap: 8px; }
+
+    .layout { display: grid; grid-template-columns: 196px minmax(0, 1fr); gap: 20px; align-items: start; }
+    .side { position: sticky; top: 14px; z-index: 15; display: flex; flex-direction: column; gap: 2px; padding: 6px; border-radius: 14px; background: var(--side); }
+    .nav-item { display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; color: var(--t2); font: 500 14px/1 var(--sans); text-align: left; white-space: nowrap; transition: background var(--dur-fast) var(--ease-std), color var(--dur-fast) var(--ease-std); }
+    .nav-item:hover { background: var(--fill); color: var(--t1); }
+    .nav-item[aria-current="page"] { background: var(--card); color: var(--t1); box-shadow: 0 0 0 1px var(--line), 0 1px 2px rgba(0, 0, 0, .06); }
+    .content { min-width: 0; }
+    .page { animation: page-in var(--dur-move) var(--ease-out) backwards; }
+    @keyframes page-in { from { opacity: 0; transform: translateY(6px); } }
+    .page-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 36px; margin: 0 2px 12px; }
+    .page-head h2 { font: 600 20px/1.3 var(--sans); letter-spacing: -.01em; }
+    .page-head .note { font-size: 12px; color: var(--t2); font-variant-numeric: tabular-nums; }
+    .sticky-head { position: sticky; top: 0; z-index: 12; margin: -6px -4px 12px; padding: 6px 6px; background: var(--win); }
+    .group-title { margin: 18px 4px 8px; font: 500 12px/1.3 var(--sans); color: var(--t2); }
+    .group-title:first-child { margin-top: 2px; }
+    .card { border-radius: 12px; background: var(--card); box-shadow: 0 0 0 1px var(--line); }
+    .card + .card { margin-top: 12px; }
+    .error { margin: 0 0 12px; padding: 10px 14px; border-radius: 10px; background: var(--err-soft); color: var(--err); font-size: 13px; cursor: pointer; overflow-wrap: anywhere; }
+
+    /* ---- 控件 */
+    .btn, .button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 32px; padding: 0 12px; border: 0; border-radius: 8px; background: var(--fill); color: var(--t1); font: 500 13px/1 var(--sans); text-decoration: none; white-space: nowrap; transition: background var(--dur-fast) var(--ease-std), color var(--dur-fast) var(--ease-std), opacity var(--dur-fast) var(--ease-std), transform var(--dur-fast) var(--ease-std); }
+    .btn:hover, .button:hover { background: var(--fill2); }
+    .btn:active, .button:active { transform: scale(.97); }
+    .btn.primary, .button.primary { background: var(--accent); color: var(--on-accent); }
+    .btn.primary:hover, .button.primary:hover { opacity: .88; background: var(--accent); }
+    .btn.ghost { background: transparent; color: var(--t2); }
+    .btn.ghost:hover, .btn.ghost[aria-pressed="true"] { background: var(--fill); color: var(--t1); }
+    .btn.danger, .button.danger { background: var(--err-soft); color: var(--err); }
+    .btn.danger.armed { background: var(--err); color: #fff; }
+    .btn[aria-pressed="true"]:not(.ghost) { background: var(--warn-soft); color: var(--warn); }
+    .btn.icon { width: 32px; padding: 0; }
+    .btn:disabled, .button:disabled { opacity: .4; cursor: not-allowed; transform: none; }
+    .count { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--fill2); color: var(--t1); font: 600 11px/1 var(--sans); font-variant-numeric: tabular-nums; }
+    .btn-group { display: flex; flex-wrap: wrap; gap: 6px; }
+    kbd { display: inline-flex; align-items: center; justify-content: center; min-width: 1.6rem; padding: 3px 6px; border: 1px solid var(--line2); border-radius: 6px; background: var(--fill); color: var(--t2); font: 500 11px/1 var(--sans); box-shadow: 0 1px 1px rgba(0, 0, 0, .05); }
+    .search { position: relative; flex: 1 1 240px; min-width: 0; }
+    .search svg.i { position: absolute; left: 10px; top: 8px; color: var(--t3); pointer-events: none; }
+    .search input { padding-left: 32px !important; }
+    input:not([type="checkbox"]):not([type="file"]), textarea, select { width: 100%; height: 32px; padding: 0 10px; border: 1px solid transparent; border-radius: 8px; background: var(--fill); color: var(--t1); font-size: 13px; transition: border-color var(--dur-fast) var(--ease-std), background var(--dur-fast) var(--ease-std); }
+    input:not([type="checkbox"]):focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); background: var(--card); }
+    input::placeholder, textarea::placeholder { color: var(--t3); }
+    textarea { min-height: 58px; height: auto; padding: 8px 10px; line-height: 1.45; resize: vertical; }
+    select { -webkit-appearance: none; appearance: none; padding-right: 28px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238a8a90' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; }
+    select.filter-select { width: auto; flex: 0 1 auto; min-width: 0; }
+    .switch { -webkit-appearance: none; appearance: none; flex: none; position: relative; width: 36px; height: 20px; margin: 0; border-radius: 10px; background: var(--track); cursor: pointer; transition: background var(--dur-fast) var(--ease-std); }
+    .switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--knob); box-shadow: 0 1px 2px rgba(0, 0, 0, .25); transition: transform var(--dur-move) var(--ease-out), background var(--dur-fast) var(--ease-std); }
+    .switch:checked { background: var(--accent); }
+    .switch:checked::after { transform: translateX(16px); background: var(--on-accent); }
+    .check { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+
+    /* ---- 设置行（Folia Group/Row：卡片里一行一项，行间细线） */
+    .rows > .row { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 48px; padding: 9px 16px; }
+    .rows > .row + .row::before { content: ""; position: absolute; top: 0; right: 0; left: 16px; height: 1px; background: var(--line); }
+    label.row { cursor: pointer; }
+    .row.stack { flex-direction: column; align-items: stretch; gap: 8px; padding: 12px 16px; }
+    .row-label { font-size: 14px; color: var(--t1); }
+    .row-label small { margin-left: 6px; font-size: 12px; color: var(--t3); }
+    .row input[type="number"] { width: 112px; flex: none; text-align: right; font-variant-numeric: tabular-nums; }
+    .row > select { width: auto; min-width: 180px; flex: none; }
+    .row.stack > input, .row.stack > textarea { width: 100%; }
+    .seg { display: flex; gap: 2px; width: max-content; max-width: 100%; margin-bottom: 14px; padding: 3px; overflow-x: auto; border-radius: 10px; background: var(--fill); scrollbar-width: none; }
+    .seg::-webkit-scrollbar { display: none; }
+    .seg button { flex: none; height: 28px; padding: 0 12px; border: 0; border-radius: 7px; background: transparent; color: var(--t2); font: 500 13px/1 var(--sans); white-space: nowrap; transition: background var(--dur-fast) var(--ease-std), color var(--dur-fast) var(--ease-std); }
+    .seg button:hover { color: var(--t1); }
+    .seg button[aria-selected="true"] { background: var(--card); color: var(--t1); box-shadow: 0 0 0 1px var(--line), 0 1px 2px rgba(0, 0, 0, .06); }
+    .check-list { display: grid; gap: 1px; max-height: 248px; overflow: auto; padding: 4px; border-radius: 8px; background: var(--fill); }
+    .check-item { display: flex; align-items: center; gap: 10px; padding: 7px 8px; border-radius: 6px; font-size: 13px; line-height: 1.35; overflow-wrap: anywhere; cursor: pointer; }
+    .check-item:hover { background: var(--fill); }
+    .check-item input { flex: none; width: 16px; height: 16px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+    .check-item:has(input:checked) { background: var(--card); box-shadow: 0 0 0 1px var(--line); font-weight: 500; }
+    .check-empty { padding: 8px; font-size: 13px; color: var(--t2); }
+
+    /* ---- 概览 */
+    .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .stat { padding: 14px 16px; border-radius: 12px; background: var(--card); box-shadow: 0 0 0 1px var(--line); }
+    .stat-label { font-size: 12px; color: var(--t2); }
+    .stat-value { margin-top: 6px; font: 600 28px/1.1 var(--sans); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+    .progress-card { margin-top: 12px; padding: 14px 16px 16px; }
+    .progress-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .progress-title { display: flex; align-items: baseline; gap: 10px; }
+    .progress-title strong { font: 600 14px/1.3 var(--sans); }
+    .progress-percent { font: 600 18px/1 var(--sans); color: var(--t1); font-variant-numeric: tabular-nums; }
+    .progress-meter { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 6px; border: 0; border-radius: 3px; background: var(--track); overflow: hidden; }
+    .progress-meter::-webkit-progress-bar { background: var(--track); border-radius: 3px; }
+    .progress-meter::-webkit-progress-value { background: var(--accent); border-radius: 3px; transition: width var(--dur-unfold) var(--ease-out); }
+    .progress-meter::-moz-progress-bar { background: var(--accent); border-radius: 3px; }
+    .progress-meta { margin-top: 10px; font-size: 13px; color: var(--t1); }
+    .progress-files { margin-top: 4px; font-size: 12px; line-height: 1.5; color: var(--t2); overflow-wrap: anywhere; }
+
+    /* ---- 查找 */
+    .finder { padding: 12px; }
+    .find-form { display: flex; flex-wrap: wrap; gap: 8px; }
+    .find-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; }
+    .find-summary { flex: 1 1 260px; font-size: 13px; color: var(--t2); }
+    .find-bar .btn-group { margin-left: auto; }
+    .find-results { display: grid; gap: 8px; margin-top: 12px; max-height: 520px; overflow: auto; }
+    .find-results:empty { display: none; }
+    .find-row { padding: 10px 12px; border-radius: 10px; background: var(--fill); }
+    .find-name { display: flex; align-items: baseline; gap: 8px; font: 600 14px/1.3 var(--sans); }
+    .find-count { font: 400 12px/1 var(--sans); color: var(--t2); }
+    .find-files { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .find-chip { max-width: 100%; height: 28px; padding: 0 10px; border: 0; border-radius: 7px; background: var(--card); box-shadow: 0 0 0 1px var(--line); color: var(--t1); font: 500 12px/28px var(--sans); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: background var(--dur-fast) var(--ease-std); }
+    button.find-chip:hover { background: var(--pv); }
+    span.find-chip { color: var(--t2); }
+    .find-line { margin-top: 6px; font-size: 12px; color: var(--t2); overflow-wrap: anywhere; }
+    .find-empty { font-size: 12px; color: var(--t2); }
+
+    /* ---- 文件库 */
+    .workbench { overflow: visible; }
+    .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px; }
+    .toolbar + .toolbar { padding-top: 0; }
+    .toolbar .spacer { flex: 1 1 auto; }
+    .chip { display: none; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border: 0; border-radius: 7px; background: var(--warn-soft); color: var(--warn); font: 500 12px/1 var(--sans); }
+    body[data-find-filter] #findFilterChip { display: inline-flex; }
+    .menu { position: relative; }
+    .menu > summary { list-style: none; }
+    .menu > summary::-webkit-details-marker { display: none; }
+    .menu > summary .caret { width: 10px; height: 10px; opacity: .6; transition: transform var(--dur-move) var(--ease-out); }
+    .menu[open] > summary { background: var(--fill2); }
+    .menu[open] > summary .caret { transform: rotate(180deg); }
+    .menu-busy { max-width: 120px; overflow: hidden; text-overflow: ellipsis; color: var(--t2); font-weight: 400; }
+    .menu-busy:empty { display: none; }
+    .menu-pop { position: absolute; z-index: 30; top: calc(100% + 6px); left: 0; display: grid; gap: 1px; min-width: 214px; max-width: calc(100vw - 24px); padding: 4px; border-radius: 10px; background: var(--menu); box-shadow: var(--shadow); animation: pop-in var(--dur-move) var(--ease-out) backwards; }
+    .menu[data-align="right"] .menu-pop { left: auto; right: 0; }
+    @keyframes pop-in { from { opacity: 0; transform: translateY(-4px) scale(.98); } }
+    .menu-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 34px; padding: 0 10px; border: 0; border-radius: 6px; background: transparent; color: var(--t1); font: 400 13px/1.3 var(--sans); text-align: left; white-space: nowrap; transition: background var(--dur-fast) var(--ease-std), color var(--dur-fast) var(--ease-std); }
+    .menu-item:hover:not(:disabled) { background: var(--fill); }
+    .menu-item:disabled { opacity: .4; cursor: not-allowed; }
+    .menu-item.danger { color: var(--err); }
+    .menu-item.danger .count { background: var(--err-soft); color: var(--err); }
+    .menu-item.armed { background: var(--err) !important; color: #fff; }
+    .menu-item.armed .count { background: #ffffff33; color: #fff; }
+    .menu-item small { color: var(--t3); font-size: 11px; }
+    .menu-sep { height: 1px; margin: 3px 6px; background: var(--line); }
+    .list-head, .file-card { display: grid; grid-template-columns: 26px minmax(200px, 1.8fr) minmax(76px, .55fr) minmax(76px, .5fr) minmax(130px, .9fr) 76px; gap: 12px; align-items: center; }
+    .list-head { padding: 8px 20px; border-top: 1px solid var(--line); font: 500 12px/1.3 var(--sans); color: var(--t2); }
+    .sort-button { justify-self: start; display: inline-flex; align-items: center; gap: 4px; padding: 2px 6px; margin-left: -6px; border: 0; border-radius: 6px; background: none; font: inherit; color: inherit; }
+    .sort-button:hover, .sort-button[data-sort="asc"], .sort-button[data-sort="desc"] { background: var(--fill); color: var(--t1); }
     .sort-arrow { font-size: 11px; opacity: .55; }
-    .sort-button[data-sort="asc"] .sort-arrow, .sort-button[data-sort="desc"] .sort-arrow { opacity: 1; color: var(--orange); }
-    .file-list { padding: 0 8px 8px; }
-    .file-card { min-height: 72px; padding: 10px 12px; border-radius: var(--r-s); transition: background var(--dur) var(--ease-out); }
-    .file-card:hover { background: var(--wash); }
+    .sort-button[data-sort="asc"] .sort-arrow, .sort-button[data-sort="desc"] .sort-arrow { opacity: 1; }
+    .file-list { padding: 0 6px 8px; }
+    .file-card { min-height: 64px; padding: 8px 14px; border-radius: 10px; transition: background var(--dur-fast) var(--ease-std); }
+    .file-card:hover { background: var(--fill); }
     .file-card:focus-visible { outline-offset: -2px; }
-    .check { width: 16px; height: 16px; accent-color: var(--fill-primary); }
     .file-main { display: flex; align-items: center; gap: 12px; min-width: 0; }
-    .thumb { flex: 0 0 44px; height: 44px; display: flex; align-items: center; justify-content: center; overflow: hidden; border-radius: var(--r-xs); background: var(--fill-tertiary); color: var(--text-secondary); }
+    .thumb { flex: 0 0 42px; height: 42px; display: flex; align-items: center; justify-content: center; overflow: hidden; border-radius: 8px; background: var(--pv); color: var(--t2); }
     .thumb img { width: 100%; height: 100%; object-fit: cover; }
-    .thumb .file-icon { font: 500 10px/1 var(--sans); }
+    .thumb .file-icon { font: 600 9px/1 var(--sans); }
     .file-copy { min-width: 0; }
     .file-name { display: block; font: 500 14px/1.3 var(--sans); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .file-meta { display: block; margin-top: 4px; font-size: 12px; color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .cell { min-width: 0; font-size: 13px; color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .type-pill { display: inline-block; padding: 4px 10px; border-radius: var(--r-pill); background: var(--fill-tertiary); color: var(--text-primary); font: 500 12px/1.3 var(--sans); }
-    .type-pill.image { background: #00a6651f; color: var(--green); }
-    .type-pill.other { color: var(--text-secondary); }
-    .source { color: var(--text-secondary); }
-    .status { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--green); }
-    .status.pending { color: var(--orange); }
-    .status-dot.tiny { width: 6px; height: 6px; box-shadow: none; }
-    .row-actions { display: flex; justify-content: flex-end; gap: 4px; }
-    .icon-button { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; border: 0; background: transparent; color: var(--text-secondary); transition: background var(--dur); }
-    .icon-button:hover { background: var(--wash); color: var(--text-primary); }
-    .icon-button.delete:hover { background: var(--red-soft); color: var(--red); }
-    .collapse-toggle { display: block; width: calc(100% - 8px); margin: 6px 4px 0; padding: 12px; border: 1px dashed var(--stroke); border-radius: var(--r-s); background: transparent; color: var(--text-secondary); font: 500 13px/1.3 var(--sans); transition: background var(--dur), color var(--dur); }
-    .collapse-toggle:hover { background: var(--wash); color: var(--text-primary); }
-    .empty { padding: 64px 20px; text-align: center; color: var(--text-secondary); }
-    .empty strong { display: block; margin-bottom: 6px; font: 500 17px/1.3 var(--sans); color: var(--text-primary); }
+    .file-meta { display: block; margin-top: 3px; font-size: 12px; color: var(--t2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .cell { min-width: 0; font-size: 13px; color: var(--t2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .type-pill { display: inline-block; padding: 3px 8px; border-radius: 6px; background: var(--fill); color: var(--t1); font: 500 12px/1.3 var(--sans); }
+    .type-pill.image { background: var(--ok-soft); color: var(--ok); }
+    .type-pill.other { color: var(--t2); }
+    .row-actions { display: flex; justify-content: flex-end; gap: 2px; }
+    .icon-button { display: inline-flex; align-items: center; justify-content: center; min-width: 32px; height: 32px; padding: 0 6px; border: 0; border-radius: 8px; background: transparent; color: var(--t2); font-size: 13px; transition: background var(--dur-fast) var(--ease-std), color var(--dur-fast) var(--ease-std); }
+    .icon-button:hover { background: var(--fill); color: var(--t1); }
+    .icon-button.delete:hover { background: var(--err-soft); color: var(--err); }
+    .collapse-toggle { display: block; width: calc(100% - 8px); margin: 6px 4px 0; padding: 10px; border: 1px dashed var(--line2); border-radius: 10px; background: transparent; color: var(--t2); font: 500 13px/1.3 var(--sans); transition: background var(--dur-fast) var(--ease-std), color var(--dur-fast) var(--ease-std); }
+    .collapse-toggle:hover { background: var(--fill); color: var(--t1); }
+    .empty { padding: 56px 20px; text-align: center; color: var(--t2); }
+    .empty strong { display: block; margin-bottom: 6px; font: 600 16px/1.3 var(--sans); color: var(--t1); }
     .empty p { font-size: 13px; }
-    .loading { padding: 56px; text-align: center; color: var(--text-secondary); }
-    .error { margin: 0 16px 12px; padding: 12px 16px; border-radius: var(--r-s); background: var(--red-soft); color: var(--red); font-size: 13px; }
+    .loading { padding: 48px; text-align: center; color: var(--t2); }
 
-    /* settings */
-    .config { margin-top: 16px; padding: 24px; border-radius: var(--r-l); background: var(--fill-card); border: 1px solid var(--stroke-2); box-shadow: var(--soft); }
-    .config-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
-    .section-title { font: 500 20px/1.3 var(--sans); }
-    .config-group { padding: 18px 0; border-top: 1px solid var(--stroke-2); }
-    .config-group:first-of-type { border-top: 0; padding-top: 0; }
-    .group-title { margin-bottom: 12px; font: 500 12px/1.3 var(--sans); letter-spacing: .02em; color: var(--text-secondary); }
-    .config-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-    .field { padding: 14px 16px; border-radius: var(--r-m); background: var(--fill-on); border: 1px solid var(--stroke-2); }
-    .field > label:first-child, .field > .field-label { display: block; margin-bottom: 8px; font: 500 13px/1.3 var(--sans); color: var(--text-secondary); }
-    .field input:not([type="checkbox"]), .field textarea, .field select { width: 100%; padding: 9px 12px; border-radius: var(--r-xs); border: 1px solid var(--stroke); background: var(--fill-card); font-size: 14px; transition: border-color var(--dur); }
-    .field input:focus, .field textarea:focus, .field select:focus { outline: none; border-color: var(--fill-primary); }
-    .field textarea { min-height: 64px; resize: vertical; }
-    .field select[multiple] { min-height: 120px; padding: 6px; }
-    .field select[multiple] option { padding: 6px 8px; border-radius: 6px; }
-    .check-list { display: grid; gap: 2px; max-height: 260px; overflow: auto; padding: 6px; border: 1px solid var(--stroke-primary); border-radius: 14px; background: var(--fill-primary-on); }
-    .check-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; cursor: pointer; font-size: 14px; line-height: 1.35; overflow-wrap: anywhere; }
-    .check-item:hover { background: var(--fill-tertiary); }
-    .check-item input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--fill-primary); cursor: pointer; }
-    .check-item:has(input:checked) { background: var(--fill-tertiary); font-weight: 600; }
-    .check-empty { padding: 8px 10px; font-size: 13px; color: var(--text-secondary); }
-    .field-wide { grid-column: span 2; }
-    .field-full { grid-column: 1 / -1; }
-    .field-hint { display: block; margin-top: 8px; font-size: 12px; line-height: 1.45; color: var(--text-secondary); }
-    /* iOS 风格开关 */
-    .toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 32px; font-size: 14px; cursor: pointer; }
-    .toggle-row input { -webkit-appearance: none; appearance: none; flex: none; position: relative; width: 44px; height: 26px; margin: 0; border-radius: var(--r-pill); background: var(--fill-tertiary); cursor: pointer; transition: background var(--dur) var(--ease-out); }
-    .toggle-row input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px #0003; transition: transform var(--dur) var(--ease-out); }
-    .toggle-row input:checked { background: var(--green); }
-    .toggle-row input:checked::after { transform: translateX(18px); }
-    .field-value { font-size: 13px; line-height: 1.5; color: var(--text-secondary); }
-    .field-value code { padding: 1px 6px; border-radius: 6px; background: var(--fill-tertiary); font-size: 12px; }
-    .help { margin-top: 16px; font-size: 12px; line-height: 1.5; color: var(--text-secondary); }
+    /* ---- 网页查询运行状态 */
+    .portal-status { display: grid; gap: 8px; padding: 12px 16px; font-size: 13px; color: var(--t2); overflow-x: auto; }
+    .portal-status:empty { display: none; }
+    .portal-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--t1); }
+    .portal-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .portal-table th, .portal-table td { padding: 6px 8px; text-align: left; border-bottom: 1px solid var(--line); color: var(--t1); overflow-wrap: anywhere; }
+    .portal-table th { color: var(--t2); font-weight: 500; }
+    .portal-table tr[hidden] { display: none; }
+    .portal-table td:last-child { white-space: nowrap; }
+    .portal-table .button { height: 26px; padding: 0 8px; font-size: 12px; }
+    .portal-sub { margin-top: 6px; font: 600 13px/1.4 var(--sans); color: var(--t1); }
+    .portal-audit-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 
-    /* dialog */
-    dialog { width: 680px; max-width: min(680px, calc(100vw - 32px)); padding: 0; border: 0; border-radius: var(--r-l); background: var(--fill-card); color: var(--text-primary); box-shadow: var(--shadow); }
-    dialog::backdrop { background: #0000004d; backdrop-filter: blur(8px); }
-    .modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; padding: 20px 22px 14px; }
-    .modal-title { font: 500 18px/1.3 var(--sans); overflow-wrap: anywhere; }
-    .modal-subtitle { margin-top: 4px; font-size: 12px; color: var(--text-secondary); }
-    .modal-body { max-height: 66vh; overflow: auto; padding: 0 22px 18px; }
-    .preview-frame { display: flex; align-items: center; justify-content: center; min-height: 170px; overflow: hidden; border-radius: var(--r-m); background: var(--fill-tertiary); }
+    /* ---- 对话框 */
+    dialog { width: 680px; max-width: min(680px, calc(100vw - 24px)); padding: 0; border: 0; border-radius: 14px; background: var(--card); color: var(--t1); box-shadow: var(--shadow); }
+    dialog[open] { animation: fade-in var(--pd-enter) var(--ease-out); }
+    @keyframes fade-in { from { opacity: 0; } }
+    dialog::backdrop { background: rgba(0, 0, 0, .34); }
+    .modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 16px 18px 12px; }
+    .modal-title { font: 600 16px/1.35 var(--sans); overflow-wrap: anywhere; }
+    .modal-subtitle { margin-top: 3px; font-size: 12px; color: var(--t2); }
+    .modal-body { max-height: 66vh; overflow: auto; padding: 0 18px 16px; }
+    .preview-frame { display: flex; align-items: center; justify-content: center; min-height: 160px; overflow: hidden; border-radius: 10px; background: var(--pv); }
     .preview-frame img { display: block; max-width: 100%; max-height: 58vh; object-fit: contain; }
     .preview-frame iframe { width: 100%; height: 55vh; border: 0; }
-    .preview-placeholder { padding: 40px 20px; text-align: center; font-size: 13px; color: var(--text-secondary); }
-    .details { display: grid; grid-template-columns: minmax(100px, .4fr) minmax(0, 1fr); gap: 10px 20px; margin-top: 18px; }
-    .details dt { font-size: 12px; color: var(--text-secondary); }
+    .preview-placeholder { padding: 36px 20px; text-align: center; font-size: 13px; color: var(--t2); }
+    .details { display: grid; grid-template-columns: minmax(96px, .38fr) minmax(0, 1fr); gap: 8px 18px; margin-top: 16px; }
+    .details dt { font-size: 12px; color: var(--t2); }
     .details dd { margin: 0; font-size: 13px; overflow-wrap: anywhere; white-space: pre-line; }
-    .modal-foot { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; padding: 14px 22px 20px; }
+    .modal-foot { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; padding: 12px 18px 16px; }
     #viewerDialog { width: min(1200px, calc(100vw - 24px)); max-width: none; }
-    .viewer-body { padding: 0 14px 14px; }
-    .viewer-body iframe { display: block; width: 100%; height: min(78vh, 900px); border: 0; border-radius: var(--r-m); background: var(--fill-tertiary); }
+    .viewer-body { padding: 0 12px 12px; }
+    .viewer-body iframe { display: block; width: 100%; height: min(78vh, 900px); border: 0; border-radius: 10px; background: var(--pv); }
+    #shaDialog { width: 460px; }
 
-    .toast { position: fixed; left: 50%; bottom: 24px; z-index: 5; max-width: calc(100vw - 32px); padding: 11px 18px; border-radius: var(--r-pill); background: var(--fill-primary); color: var(--fill-on); font: 500 13px/1.3 var(--sans); box-shadow: var(--shadow); opacity: 0; pointer-events: none; transform: translate(-50%, 12px); transition: opacity .2s var(--ease-out), transform .2s var(--ease-out); }
+    .toast { position: fixed; left: 50%; bottom: 20px; z-index: 900; max-width: calc(100vw - 32px); padding: 10px 16px; border-radius: 10px; background: var(--accent); color: var(--on-accent); font: 500 13px/1.35 var(--sans); box-shadow: var(--shadow); opacity: 0; pointer-events: none; transform: translate(-50%, 8px); transition: opacity var(--pd-base) var(--ease-out), transform var(--pd-base) var(--ease-out); }
     .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
-    @media (max-width: 900px) {
-      .app-shell { padding: 16px 14px 36px; }
-      .topbar { padding: 22px 20px; flex-direction: column; align-items: flex-start; }
-      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .capture-progress { grid-template-columns: 1fr; }
+    /* ---- 思索（Ponder） */
+    .pd-capsule { position: fixed; left: 0; top: 0; z-index: 1001; pointer-events: none; user-select: none; opacity: 0; transition: opacity var(--pd-base) var(--ease-out); }
+    .pd-capsule.show { opacity: 1; }
+    .pd-capsule[data-place="page"] { left: 0 !important; right: 0; top: auto !important; bottom: 72px; display: flex; justify-content: center; }
+    .pd-pill { position: relative; display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px 0 6px; overflow: hidden; border-radius: 10px; background: var(--menu); box-shadow: 0 10px 28px rgba(0, 0, 0, .32), 0 0 0 1px var(--line2); color: var(--t1); font-size: 13px; transform: scale(.94); transform-origin: 0 0; transition: transform var(--pd-base) var(--ease-out); }
+    .pd-capsule[data-place="page"] .pd-pill { transform-origin: 50% 100%; }
+    .pd-capsule.show .pd-pill { transform: none; }
+    .pd-wipe { position: absolute; inset: 0; background: var(--accent); opacity: .18; transform: scaleX(0); transform-origin: left; }
+    .pd-keys { position: relative; display: inline-flex; gap: 4px; }
+    .pd-cell { position: relative; display: grid; overflow: hidden; white-space: nowrap; color: var(--t2); }
+    .pd-cell > span { grid-area: 1 / 1; justify-self: end; width: max-content; }
+    .pd-cell .pd-hold { opacity: 0; }
+    .pd-pill b { position: relative; font-weight: 500; white-space: nowrap; }
+    .pd-capsule.holding .pd-wipe { transform: scaleX(1); transition: transform 400ms linear; }
+    .pd-capsule.holding .pd-rest { opacity: 0; transition: opacity 400ms linear; }
+    .pd-capsule.holding .pd-hold { opacity: 1; transition: opacity 400ms linear; }
+    .pd-capsule.holding .pd-cell { transition: width 400ms linear; }
+
+    .pd-layer { position: fixed; inset: 0; z-index: 1000; color: var(--t1); font: 400 14px/1.45 var(--sans); }
+    .pd-catch { position: absolute; inset: 0; }
+    .pd-frame { position: fixed; left: 50%; top: 50%; width: 0; height: 0; border-radius: 10px; box-shadow: 0 0 0 2px var(--accent), 0 0 0 200vmax var(--pd-veil); pointer-events: none; animation: fade-in var(--pd-enter) var(--ease-out) backwards; transition: left var(--pd-move) var(--ease-travel), top var(--pd-move) var(--ease-travel), width var(--pd-move) var(--ease-travel), height var(--pd-move) var(--ease-travel); }
+    .pd-frame.empty { box-shadow: 0 0 0 200vmax var(--pd-veil); }
+    .pd-tag { position: absolute; bottom: calc(100% + 5px); left: -1px; max-width: 220px; padding: 0 6px; overflow: hidden; border-radius: 4px; background: var(--accent); color: var(--on-accent); font: 500 11px/17px var(--sans); text-overflow: ellipsis; white-space: nowrap; }
+    .pd-frame.tag-below .pd-tag { top: calc(100% + 5px); bottom: auto; }
+    .pd-frame.tag-inside .pd-tag { top: 6px; bottom: auto; left: 6px; }
+    .pd-frame.empty .pd-tag { display: none; }
+    .pd-card { position: fixed; left: 50%; bottom: 14px; width: min(760px, calc(100vw - 20px)); padding: 4px 16px 12px; border-radius: 14px; background: var(--card); box-shadow: var(--shadow); transform: translateX(-50%); animation: pd-rise var(--pd-enter) var(--ease-out) backwards; }
+    .pd-card[data-pos="top"] { top: 14px; bottom: auto; }
+    @keyframes pd-rise { from { opacity: 0; transform: translate(-50%, var(--rise)); } }
+    .pd-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 44px; }
+    .pd-title { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 13px; color: var(--t2); }
+    .pd-title b { overflow: hidden; color: var(--t1); font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+    .pd-card:focus { outline: none; }
+    .pd-tbtn { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 10px; border: 0; border-radius: 8px; background: transparent; color: var(--t2); font-size: 13px; white-space: nowrap; transition: background var(--pd-quick) var(--ease-out), color var(--pd-quick) var(--ease-out); }
+    .pd-tbtn:hover { background: var(--fill); color: var(--t1); }
+    .pd-line { height: 22px; overflow: hidden; font-size: 12px; line-height: 22px; color: var(--t2); text-overflow: ellipsis; white-space: nowrap; }
+    .pd-line b { margin-right: 10px; color: var(--t1); font-weight: 500; font-variant-numeric: tabular-nums; }
+    .pd-caption { min-height: 52px; margin-top: 2px; font-size: 16px; line-height: 26px; color: var(--t1); overflow-wrap: anywhere; }
+    .pd-caption code { padding: 1px 5px; border-radius: 5px; background: var(--fill); font-size: 13px; }
+    .pd-swap { animation: pd-swap var(--pd-enter) var(--ease-out) backwards; }
+    @keyframes pd-swap { from { opacity: 0; transform: translateY(var(--rise)); } }
+    .pd-transport { display: flex; align-items: center; gap: 12px; height: 40px; margin-top: 8px; }
+    .pd-ctrl { display: flex; flex: none; align-items: center; gap: 4px; margin-left: -6px; }
+    .pd-ibtn { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--t2); transition: background var(--pd-quick) var(--ease-out), color var(--pd-quick) var(--ease-out); }
+    .pd-ibtn:hover:not(:disabled) { background: var(--fill); color: var(--t1); }
+    .pd-ibtn:disabled { opacity: .3; cursor: default; }
+    .pd-play { width: 34px; height: 34px; border-radius: 50%; background: var(--accent); color: var(--on-accent); }
+    .pd-play:hover:not(:disabled) { background: var(--accent); color: var(--on-accent); opacity: .88; }
+    .pd-ibtn svg { width: 16px; height: 16px; fill: currentColor; stroke: none; }
+    .pd-timeline { display: flex; flex: 1; gap: 4px; min-width: 0; height: 20px; }
+    .pd-seg { position: relative; flex: 1 1 0; min-width: 18px; transition: flex-grow var(--pd-move) var(--ease-travel); }
+    .pd-seg[data-current] { flex-grow: 9; }
+    .pd-seg-hit { position: absolute; inset: 0; padding: 0; border: 0; border-radius: 4px; background: transparent; cursor: pointer; }
+    .pd-seg-track { position: absolute; top: 8px; right: 0; left: 0; height: 4px; overflow: hidden; border-radius: 2px; background: var(--track); pointer-events: none; transition: background var(--pd-quick) var(--ease-out); }
+    .pd-seg:not([data-current]):hover .pd-seg-track { background: color-mix(in srgb, var(--t1) 30%, transparent); }
+    .pd-seg-fill { position: absolute; inset: 0; background: var(--accent); transform: scaleX(0); transform-origin: left; }
+    .pd-seg[data-past] .pd-seg-fill { transform: scaleX(1) !important; }
+    .pd-seg:not([data-current]):not([data-past]) .pd-seg-fill { transform: scaleX(0) !important; }
+    .pd-seg-tip { position: absolute; bottom: 24px; left: 0; z-index: 6; padding: 3px 8px; border-radius: 6px; background: var(--menu); box-shadow: 0 0 0 1px var(--line2), 0 6px 16px rgba(0, 0, 0, .25); color: var(--t1); font-size: 12px; line-height: 18px; white-space: nowrap; pointer-events: none; opacity: 0; transform: translateY(4px); transition: opacity var(--pd-quick) var(--ease-out), transform var(--pd-quick) var(--ease-out); }
+    .pd-seg:hover .pd-seg-tip, .pd-seg:has(.pd-seg-hit:focus-visible) .pd-seg-tip { opacity: 1; transform: none; }
+    .pd-seg:nth-last-child(-n + 2):not(:first-child) .pd-seg-tip { right: 0; left: auto; }
+    .pd-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 12px; color: var(--t2); }
+    .pd-legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .pd-legend kbd + kbd { margin-left: -2px; }
+    body.pd-picking [data-ponder] { cursor: help; }
+    .pd-pick-hl { outline: 2px dashed var(--accent) !important; outline-offset: 3px; border-radius: 10px; }
+    .pd-pickbar { position: fixed; left: 50%; bottom: 16px; z-index: 950; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 12px; width: max-content; max-width: calc(100vw - 20px); padding: 8px 8px 8px 14px; border-radius: 12px; background: var(--menu); box-shadow: var(--shadow); font-size: 13px; transform: translateX(-50%); animation: pd-rise var(--pd-enter) var(--ease-out) backwards; }
+
+    /* ---- 窄屏 */
+    @media (max-width: 860px) {
+      .app-shell { padding: 12px 12px 32px; }
+      .topbar { padding-bottom: 12px; }
+      .layout { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+      .side { top: 0; flex-direction: row; overflow-x: auto; margin: 0 -4px; padding: 4px; border-radius: 12px; scrollbar-width: none; }
+      .side::-webkit-scrollbar { display: none; }
+      .nav-item { flex: 1 0 auto; justify-content: center; height: 34px; padding: 0 12px; }
+      .sticky-head { top: 46px; }
       .list-head { display: none; }
-      .file-card { grid-template-columns: 26px minmax(0, 1fr) auto; align-items: start; }
+      .file-card { grid-template-columns: 22px minmax(0, 1fr) auto; align-items: start; padding: 10px; }
       .file-card > .cell { display: none; }
       .file-main { align-items: flex-start; }
       .file-meta { white-space: normal; }
-      .config { padding: 18px 16px; }
-      .config-grid { grid-template-columns: 1fr; }
-      .field-wide { grid-column: auto; }
     }
     @media (max-width: 540px) {
-      .toolbar-note { flex-basis: 100%; margin-left: 0; }
-      .button { flex: 1 1 auto; }
+      .brand h1 { font-size: 16px; }
+      .logo { width: 34px; height: 34px; }
+      #ponderButton .lbl-long { display: none; }
+      .stats { gap: 8px; }
+      .stat { padding: 12px; }
+      .stat-value { font-size: 22px; }
+      .stat-label { font-size: 11px; }
+      .nav-item svg { display: none; }
       .search { flex-basis: 100%; }
-      .config-head { flex-direction: column; align-items: stretch; }
+      .menu > summary svg.i { display: none; }
+      .toolbar .spacer { display: none; }
+      .toolbar select.filter-select { flex: 1 1 40%; }
+      .find-form .btn { flex: 1 1 auto; }
+      .find-bar .btn-group { margin-left: 0; width: 100%; }
+      .find-bar .btn-group .btn { flex: 1 1 auto; }
+      .row:not(.stack) { flex-wrap: wrap; }
+      .row > select { min-width: 0; width: 100%; }
+      .row input[type="number"] { width: 96px; }
+      .pd-card { padding: 2px 12px 10px; }
+      .pd-caption { font-size: 15px; line-height: 24px; }
+      .pd-legend { display: none; }
+      .menu[data-align="right"] .menu-pop, .menu-pop { min-width: 200px; }
     }
   </style>
 </head>
 <body>
   <main class="app-shell">
-    <header class="topbar">
-      <div>
-        <div id="heroEyebrow" class="eyebrow">姓名文件查找器 · <span id="pluginVersion">v1.13.1</span></div>
-        <h1>文件资料库</h1>
-        <p class="subtitle">集中查看已捕获的聊天附件，并管理下载内容。</p>
+    <header class="topbar" data-ponder="header">
+      <div class="brand">
+        <svg class="logo" viewBox="0 0 64 64" role="img" aria-label="姓名文件查找器"><rect width="64" height="64" rx="15" fill="#1c1c20"/><path d="M14 13a4 4 0 0 1 4-4h16.5L45 19.5V45a4 4 0 0 1-4 4H18a4 4 0 0 1-4-4z" fill="#f4f4f5"/><path d="M34.5 9v7.5a3 3 0 0 0 3 3H45z" fill="#c4c4cc"/><rect x="19" y="19" width="10" height="3" rx="1.5" fill="#a1a1aa"/><rect x="19" y="26" width="17" height="3" rx="1.5" fill="#a1a1aa"/><rect x="19" y="33" width="8" height="3" rx="1.5" fill="#a1a1aa"/><path d="M47.5 47.5l7 7" stroke="#ffb224" stroke-width="5.5" stroke-linecap="round"/><circle cx="40" cy="40" r="11" fill="#1c1c20" stroke="#ffb224" stroke-width="4"/><circle cx="40" cy="37" r="3.3" fill="#ffb224"/><path d="M34.2 46.2a5.8 5.8 0 0 1 11.6 0z" fill="#ffb224"/></svg>
+        <div>
+          <h1>姓名文件查找器</h1>
+          <div id="heroEyebrow" class="eyebrow" aria-live="polite"><span id="connectionDot" class="status-dot"></span><span id="connectionLabel" class="connection-label">正在连接</span><span aria-hidden="true">·</span><span id="pluginVersion">v1.14.0</span></div>
+        </div>
       </div>
-      <div class="hero-actions"><button id="pauseButton" class="pause-toggle" type="button" aria-pressed="false" title="暂停捕获和识别">暂停</button><button id="stopButton" class="pause-toggle stop" type="button" title="终止所有正在进行和排队的捕获、识别任务">终止</button><div class="connection" aria-live="polite"><span id="connectionDot" class="status-dot"></span><span id="connectionLabel" class="connection-label">正在连接</span></div></div>
+      <div class="top-actions">
+        <button id="ponderButton" class="btn ghost" type="button" aria-pressed="false" title="思索：点一个板块看说明。电脑上悬停后按住 G 也可以，按住 Ctrl+G 讲解整页"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg><span>思索</span><kbd class="lbl-long">G</kbd></button>
+      </div>
     </header>
 
-    <section class="stats" aria-label="统计">
-      <div class="stat"><div class="stat-label">已捕获文件</div><div id="statTotal" class="stat-value">-</div><div class="stat-hint">当前资料库</div></div>
-      <div class="stat"><div class="stat-label">图片</div><div id="statImages" class="stat-value">-</div><div class="stat-hint">支持预览与图片转表格</div></div>
-      <div class="stat"><div class="stat-label">文档与表格</div><div id="statDocuments" class="stat-value">-</div><div class="stat-hint">可下载原始文件</div></div>
-      <div class="stat"><div class="stat-label">已选择</div><div id="statSelected" class="stat-value">0</div><div class="stat-hint">准备批量操作</div></div>
-    </section>
+    <div class="layout">
+      <nav class="side" aria-label="板块" data-ponder="nav">
+        <button class="nav-item" type="button" data-tab="overview" aria-current="page"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>概览</button>
+        <button class="nav-item" type="button" data-tab="find"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>查找</button>
+        <button class="nav-item" type="button" data-tab="library"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/></svg>文件库</button>
+        <button class="nav-item" type="button" data-tab="settings"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>设置</button>
+      </nav>
 
-    <section class="capture-progress" aria-label="捕获进度">
-      <div><div class="progress-title"><strong>最近捕获任务</strong><span id="capturePercent" class="progress-percent">0%</span></div><div id="captureMeta" class="progress-meta">当前没有捕获任务</div></div>
-      <div><progress id="captureMeter" class="progress-meter" max="100" value="0"></progress><div id="captureFiles" class="progress-files">已捕获内容：暂无</div></div>
-    </section>
+      <div class="content">
+        <div id="errorBox" class="error" title="点击关闭" hidden></div>
 
-    <section class="finder" aria-label="查找对象">
-      <div class="finder-head"><h2 class="section-title">查找对象</h2><span class="finder-hint">输入姓名或昵称，筛选出其所在文件；支持通配符：张* 、王小?（* 表示一个或多个字，? 表示一个字）</span></div>
-      <form id="findForm" class="toolbar" autocomplete="off">
-        <div class="search"><span class="search-mark" aria-hidden="true">⌕</span><input id="findInput" type="search" maxlength="64" placeholder="如 张三、张*、王小?" aria-label="查找对象"></div>
-        <button id="findButton" class="button primary" type="submit">查找</button>
-        <button id="findFilterButton" class="button" type="button" disabled title="文件列表只显示查找结果中的文件">只看这些文件</button>
-        <button id="findDownloadButton" class="button" type="button" disabled title="把查找结果里的全部文件打包成一个 zip 下载">一键下载</button>
-        <button id="findClearButton" class="button" type="button">清除</button>
-      </form>
-      <div id="findSummary" class="find-summary" hidden></div>
-      <div id="findResults" class="find-results"></div>
-    </section>
+        <section class="page" data-page="overview" data-ponder="overview" aria-label="概览">
+          <div class="page-head"><h2>概览</h2></div>
+          <div class="stats" data-ponder="stats">
+            <div class="stat"><div class="stat-label">已捕获文件</div><div id="statTotal" class="stat-value">-</div></div>
+            <div class="stat"><div class="stat-label">图片</div><div id="statImages" class="stat-value">-</div></div>
+            <div class="stat"><div class="stat-label">文档与表格</div><div id="statDocuments" class="stat-value">-</div></div>
+          </div>
+          <div class="card progress-card" data-ponder="progress" aria-label="捕获进度">
+            <div class="progress-head">
+              <div class="progress-title"><strong>捕获任务</strong><span id="capturePercent" class="progress-percent">0%</span></div>
+              <div class="btn-group" data-ponder="controls"><button id="pauseButton" class="btn" type="button" aria-pressed="false" title="暂停捕获和识别">暂停</button><button id="stopButton" class="btn danger" type="button" title="终止所有正在进行和排队的捕获、识别任务">终止</button></div>
+            </div>
+            <progress id="captureMeter" class="progress-meter" max="100" value="0"></progress>
+            <div id="captureMeta" class="progress-meta">当前没有捕获任务</div>
+            <div id="captureFiles" class="progress-files">已捕获内容：暂无</div>
+          </div>
+        </section>
 
-    <section class="workbench" aria-label="文件管理">
-      <div class="toolbar">
-        <div class="search"><span class="search-mark" aria-hidden="true">⌕</span><input id="searchInput" type="search" placeholder="按文件名、来源或类型筛选" autocomplete="off"></div>
-        <select id="typeFilter" class="filter-select" aria-label="按类型筛选"><option value="all">全部类型</option><option value="图片">图片</option><option value="文档">文档</option><option value="表格">表格</option><option value="演示文稿">演示文稿</option><option value="压缩文件">压缩文件</option><option value="其他">其他</option></select><select id="sortSelect" class="filter-select" aria-label="排序"><option value="">默认顺序</option><option value="time-desc">上传时间：最新在前</option><option value="time-asc">上传时间：最早在前</option><option value="asc">文件名：升序</option><option value="desc">文件名：降序</option></select><select id="sourceFilter" class="filter-select" aria-label="按来源筛选"><option value="all">全部来源</option><option value="chat">聊天捕获</option><option value="upload">插件页上传</option><option value="local">本地识别导入</option><option value="latest">最近一次捕获</option></select><select id="statusFilter" class="filter-select" aria-label="按状态筛选"><option value="all">全部状态</option><option value="recognized">已识别</option><option value="pending">待识别 / 识别中</option><option value="failed">下载或识别失败</option></select>
-        <button id="refreshButton" class="button" type="button" title="重新读取文件列表">刷新</button>
-        <input id="uploadInput" class="visually-hidden" type="file" multiple>
-        <button id="uploadButton" class="button primary" type="button" title="从本机批量上传图片、文档或压缩包，由服务器识别">批量上传</button>
-        <input id="bundleInput" class="visually-hidden" type="file" accept=".zip,.sha256,.txt,application/zip" multiple>
-        <button id="bundleButton" class="button" type="button" title="导入本地识别工具生成的识别包，服务器不再做 OCR">导入识别包</button>
-        <button id="selectAllButton" class="button" type="button">全选</button>
-        <button id="downloadSelectedButton" class="button" type="button" disabled title="把勾选的文件打包成一个 zip 下载">下载所选 <span id="downloadCount" class="count">0</span></button>
-        <button id="downloadAllButton" class="button" type="button" title="把当前列表（含筛选结果）里的全部文件打包成一个 zip 下载">一键下载</button>
-        <button id="deleteSelectedButton" class="button danger" type="button" disabled>删除所选 <span id="selectedCount" class="count">0</span></button>
-        <button id="clearAllButton" class="button danger" type="button">一键清理</button>
-        <button id="clearFailedButton" class="button danger" type="button">清理下载失败</button>
-        <span id="toolbarNote" class="toolbar-note">-</span>
-      </div>
-      <div id="errorBox" class="error" hidden></div>
-      <div class="list-head"><span></span><button id="nameSortButton" class="sort-button" type="button" data-sort="" title="按文件名排序" aria-label="按文件名排序，当前默认顺序">文件 <span class="sort-arrow" aria-hidden="true">↕</span></button><span>类型</span><span>大小</span><button id="timeSortButton" class="sort-button" type="button" data-sort="" title="按上传时间排序" aria-label="按上传时间排序，当前默认顺序">来源 / 上传时间 <span class="sort-arrow" aria-hidden="true">↕</span></button><span></span></div>
-      <div id="fileList" class="file-list"><div class="loading">正在读取文件…</div></div>
-    </section>
+        <section class="page" data-page="find" data-ponder="find" aria-label="查找" hidden>
+          <div class="page-head"><h2>查找</h2></div>
+          <div class="card finder">
+            <form id="findForm" class="find-form" autocomplete="off" data-ponder="findInput">
+              <div class="search"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="findInput" type="search" maxlength="64" placeholder="姓名或昵称，如 张三、张*、王小?" aria-label="查找对象"></div>
+              <button id="findButton" class="btn primary" type="submit">查找</button>
+            </form>
+            <div class="find-bar">
+              <div id="findSummary" class="find-summary" hidden></div>
+              <div class="btn-group" data-ponder="findActions"><button id="findFilterButton" class="btn" type="button" disabled title="文件库只显示查找结果中的文件">只看这些文件</button><button id="findDownloadButton" class="btn" type="button" disabled title="把查找结果里的全部文件打包成一个 zip 下载">一键下载</button><button id="findClearButton" class="btn ghost" type="button">清除</button></div>
+            </div>
+            <div id="findResults" class="find-results" data-ponder="findResults"></div>
+          </div>
+        </section>
 
-    <section class="config" aria-label="插件配置">
-      <div class="config-head"><h2 class="section-title">插件配置</h2><button id="saveConfigButton" class="button primary" type="button">保存配置</button></div>
-      <div class="config-group">
-        <div class="group-title">聊天范围与权限</div>
-        <div class="config-grid">
-          <div class="field"><label for="restrictChatScope">聊天范围</label><label class="toggle-row">仅在指定聊天中启用<input id="restrictChatScope" type="checkbox"></label></div>
-          <div class="field"><label for="allowedGroupIds">允许的群聊 ID</label><textarea id="allowedGroupIds" placeholder="多个用逗号分隔，* 表示全部"></textarea></div>
-          <div class="field"><label for="allowedPrivateIds">允许的私聊用户 ID</label><textarea id="allowedPrivateIds" placeholder="多个用逗号分隔，* 表示全部"></textarea></div>
-          <div class="field"><label for="adminOnlyCapture">文件捕获权限</label><label class="toggle-row">仅捕获管理员发送的文件<input id="adminOnlyCapture" type="checkbox"></label></div>
-          <div class="field field-wide"><label for="adminIds">管理员 ID</label><textarea id="adminIds" placeholder="用户 ID，多个用逗号分隔"></textarea></div>
-        </div>
+        <section class="page" data-page="library" data-ponder="library" aria-label="文件库" hidden>
+          <div class="page-head"><h2>文件库</h2><span id="toolbarNote" class="note">-</span></div>
+          <div class="card workbench">
+            <div class="toolbar" data-ponder="libraryFilter">
+              <div class="search"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="searchInput" type="search" placeholder="按文件名、来源、状态或识别文本筛选" autocomplete="off" aria-label="筛选文件"></div>
+              <select id="typeFilter" class="filter-select" aria-label="按类型筛选"><option value="all">全部类型</option><option value="图片">图片</option><option value="文档">文档</option><option value="表格">表格</option><option value="演示文稿">演示文稿</option><option value="压缩文件">压缩文件</option><option value="其他">其他</option></select>
+              <select id="sourceFilter" class="filter-select" aria-label="按来源筛选"><option value="all">全部来源</option><option value="chat">聊天捕获</option><option value="upload">插件页上传</option><option value="local">本地识别导入</option><option value="latest">最近一次捕获</option></select>
+              <select id="statusFilter" class="filter-select" aria-label="按状态筛选"><option value="all">全部状态</option><option value="recognized">已识别</option><option value="pending">待识别 / 识别中</option><option value="failed">下载或识别失败</option></select>
+              <select id="sortSelect" class="filter-select" aria-label="排序"><option value="">默认顺序</option><option value="time-desc">上传时间：最新在前</option><option value="time-asc">上传时间：最早在前</option><option value="asc">文件名：升序</option><option value="desc">文件名：降序</option></select>
+              <button id="refreshButton" class="btn icon" type="button" title="重新读取文件列表" aria-label="刷新"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4.5h-4.5"/></svg></button>
+            </div>
+            <div class="toolbar" data-ponder="libraryActions">
+              <button id="selectAllButton" class="btn" type="button">全选</button>
+              <button id="findFilterChip" class="chip" type="button" title="当前只显示查找结果中的文件，点击显示全部">仅查找结果 ×</button>
+              <span class="spacer"></span>
+              <details class="menu" id="menuImport" data-ponder="import">
+                <summary class="btn"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M4.5 14v4a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-4"/></svg>导入<span class="menu-busy"></span><svg class="caret" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></summary>
+                <div class="menu-pop" role="menu">
+                  <input id="uploadInput" class="visually-hidden" type="file" multiple>
+                  <button id="uploadButton" class="menu-item" type="button" data-label="批量上传" title="从本机批量上传图片、文档或压缩包，由服务器识别">批量上传</button>
+                  <input id="bundleInput" class="visually-hidden" type="file" accept=".zip,.sha256,.txt,application/zip" multiple>
+                  <button id="bundleButton" class="menu-item" type="button" data-label="导入识别包" title="导入本地识别工具生成的识别包，服务器不再做 OCR">导入识别包</button>
+                  <button id="scanInboxButton" class="menu-item" type="button" data-label="扫描导入目录" title="导入存储目录下 import_inbox 里的识别包">扫描导入目录</button>
+                  <div class="menu-sep"></div>
+                  <button id="modelReviewButton" class="menu-item" type="button" data-label="补跑模型识别" title="对还没经过视觉模型 / LLM 的图片和 PDF 补跑一遍（勾选了文件则只补跑所选）">补跑模型识别</button>
+                </div>
+              </details>
+              <details class="menu" id="menuDownload" data-ponder="download">
+                <summary class="btn"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M4.5 14v4a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-4"/></svg>下载<span class="count" data-sel-count hidden>0</span><span class="menu-busy"></span><svg class="caret" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></summary>
+                <div class="menu-pop" role="menu">
+                  <button id="downloadSelectedButton" class="menu-item" type="button" data-label="下载所选" disabled title="把勾选的文件打包成一个 zip 下载"><span class="lbl">下载所选</span> <span id="downloadCount" class="count">0</span></button>
+                  <button id="downloadAllButton" class="menu-item" type="button" data-label="一键下载" title="把当前列表（含筛选结果）里的全部文件打包成一个 zip 下载"><span class="lbl">一键下载</span> <small>当前列表</small></button>
+                </div>
+              </details>
+              <details class="menu" id="menuCleanup" data-ponder="cleanup" data-align="right">
+                <summary class="btn"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 12.5a1.5 1.5 0 0 0 1.5 1.5h6a1.5 1.5 0 0 0 1.5-1.5L17.5 7"/></svg>清理<span class="menu-busy"></span><svg class="caret" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></summary>
+                <div class="menu-pop" role="menu">
+                  <button id="deleteSelectedButton" class="menu-item danger" type="button" data-label="删除所选" disabled><span class="lbl">删除所选</span> <span id="selectedCount" class="count">0</span></button>
+                  <button id="clearFailedButton" class="menu-item danger" type="button" data-label="清理下载失败"><span class="lbl">清理下载失败</span></button>
+                  <button id="clearAllButton" class="menu-item danger" type="button" data-label="一键清理" title="删除插件保存的全部文件副本，聊天原始消息不受影响"><span class="lbl">一键清理</span></button>
+                </div>
+              </details>
+            </div>
+            <div class="list-head"><span></span><button id="nameSortButton" class="sort-button" type="button" data-sort="" title="按文件名排序" aria-label="按文件名排序，当前默认顺序">文件 <span class="sort-arrow" aria-hidden="true">↕</span></button><span>类型</span><span>大小</span><button id="timeSortButton" class="sort-button" type="button" data-sort="" title="按上传时间排序" aria-label="按上传时间排序，当前默认顺序">来源 / 上传时间 <span class="sort-arrow" aria-hidden="true">↕</span></button><span></span></div>
+            <div id="fileList" class="file-list" data-ponder="fileList"><div class="loading">正在读取文件…</div></div>
+          </div>
+        </section>
+
+        <section class="page config" data-page="settings" data-ponder="settings" aria-label="设置" hidden>
+          <div class="page-head sticky-head"><h2>设置</h2><button id="saveConfigButton" class="btn primary" type="button">保存配置</button></div>
+          <div class="seg" role="tablist" aria-label="设置分组" data-ponder="settingsTabs">
+            <button type="button" role="tab" data-sub="scope" aria-selected="true">聊天范围</button>
+            <button type="button" role="tab" data-sub="portal" aria-selected="false">网页查询</button>
+            <button type="button" role="tab" data-sub="vision" aria-selected="false">识别与审核</button>
+            <button type="button" role="tab" data-sub="capture" aria-selected="false">捕获与压缩包</button>
+          </div>
+
+          <div class="sub" data-sub-page="scope" data-ponder="setScope">
+            <div class="group-title">聊天范围</div>
+            <div class="card rows">
+              <label class="row"><span class="row-label">仅在指定聊天中启用</span><input id="restrictChatScope" class="switch" type="checkbox"></label>
+              <div class="row stack"><label class="row-label" for="allowedGroupIds">允许的群聊 ID</label><textarea id="allowedGroupIds" placeholder="逗号分隔，* 表示全部"></textarea></div>
+              <div class="row stack"><label class="row-label" for="allowedPrivateIds">允许的私聊用户 ID</label><textarea id="allowedPrivateIds" placeholder="逗号分隔，* 表示全部"></textarea></div>
+            </div>
+            <div class="group-title">捕获权限</div>
+            <div class="card rows" data-ponder="setAdmin">
+              <label class="row"><span class="row-label">仅捕获管理员发送的文件</span><input id="adminOnlyCapture" class="switch" type="checkbox"></label>
+              <div class="row stack"><label class="row-label" for="adminIds">管理员 ID</label><textarea id="adminIds" placeholder="用户 ID，逗号分隔"></textarea></div>
+            </div>
+          </div>
+
+          <div class="sub" data-sub-page="portal" data-ponder="setPortal" hidden>
+            <div class="group-title">网页查询（识别码 + 验证码）</div>
+            <div class="card rows">
+              <label class="row"><span class="row-label">开放网站临时查询和下载</span><input id="portalEnabled" class="switch" type="checkbox"></label>
+              <div class="row"><label class="row-label" for="portalSessionMinutes">临时查询时限<small>分钟</small></label><input id="portalSessionMinutes" type="number" min="1" max="1440" step="1" placeholder="30"></div>
+              <div class="row"><label class="row-label" for="portalSessionMaxFinds">单次登录可查询次数<small>0 不限</small></label><input id="portalSessionMaxFinds" type="number" min="0" max="10000" step="1" placeholder="0"></div>
+            </div>
+            <div class="group-title">谁可以申请</div>
+            <div class="card rows" data-ponder="setPortalWho">
+              <label class="row"><span class="row-label">允许私聊机器人申请验证码</span><input id="portalAllowPrivate" class="switch" type="checkbox"></label>
+              <div class="row stack"><label class="row-label" for="portalAllowedGroups">可申请的群聊 ID</label><textarea id="portalAllowedGroups" placeholder="逗号分隔；留空表示所有群"></textarea></div>
+              <div class="row stack"><label class="row-label" for="portalAllowedUsers">可申请的用户 ID</label><textarea id="portalAllowedUsers" placeholder="逗号分隔；留空表示所有人"></textarea></div>
+            </div>
+            <div class="group-title">查询页</div>
+            <div class="card rows" data-ponder="setPortalSite">
+              <div class="row stack"><label class="row-label" for="portalPublicUrl">查询页地址</label><input id="portalPublicUrl" type="url" placeholder="https://20610728.xyz/ns/"></div>
+              <div class="row stack"><label class="row-label" for="portalAllowedOrigins">允许调用的网站</label><input id="portalAllowedOrigins" type="text" placeholder="https://20610728.xyz"></div>
+            </div>
+            <div class="group-title">运行状态</div>
+            <div class="card" data-ponder="portalStatus"><div id="portalStatus" class="portal-status"></div></div>
+          </div>
+
+          <div class="sub" data-sub-page="vision" data-ponder="setVision" hidden>
+            <div class="group-title">视觉模型</div>
+            <div class="card rows">
+              <label class="row"><span class="row-label">用视觉模型识别图片和 PDF</span><input id="visionEnabled" class="switch" type="checkbox"></label>
+              <div class="row"><label class="row-label" for="visionFileScope">模型处理范围</label><select id="visionFileScope"><option value="image_pdf">只处理图片和 PDF</option><option value="all">所有文件</option></select></div>
+              <div class="row"><label class="row-label" for="visionReviewMaxPages">每份文件送审页数<small>0 = 全部</small></label><input id="visionReviewMaxPages" type="number" min="0" max="100" step="1" placeholder="10"></div>
+              <label class="row"><span class="row-label">多模型共识</span><input id="visionConsensusEnabled" class="switch" type="checkbox"></label>
+              <div class="row stack"><span class="row-label" id="visionModelTargetsLabel">视觉模型<small>不勾 = 当前会话模型</small></span><div id="visionModelTargets" class="check-list" role="group" aria-labelledby="visionModelTargetsLabel"></div></div>
+            </div>
+            <div class="group-title">LLM 审核</div>
+            <div class="card rows" data-ponder="setLlm">
+              <label class="row"><span class="row-label">识别后由 LLM 审核修正</span><input id="llmReviewEnabled" class="switch" type="checkbox"></label>
+              <div class="row stack"><span class="row-label" id="llmReviewTargetsLabel">LLM 审核模型<small>不勾 = 当前会话模型</small></span><div id="llmReviewTargets" class="check-list" role="group" aria-labelledby="llmReviewTargetsLabel"></div></div>
+            </div>
+            <div class="group-title">本地识别导入</div>
+            <div class="card rows" data-ponder="setImport">
+              <label class="row"><span class="row-label">导入后用视觉模型和 LLM 再识别</span><input id="importModelReview" class="switch" type="checkbox"></label>
+            </div>
+          </div>
+
+          <div class="sub" data-sub-page="capture" data-ponder="setCapture" hidden>
+            <div class="group-title">捕获与回复</div>
+            <div class="card rows">
+              <div class="row"><label class="row-label" for="captureIntervalSeconds">批量捕获窗口<small>秒，0 = 立即</small></label><input id="captureIntervalSeconds" type="number" min="0" step="1" placeholder="30"></div>
+              <label class="row"><span class="row-label">乱码文件通告</span><input id="notifyEncodingIssues" class="switch" type="checkbox"></label>
+              <label class="row"><span class="row-label">查找结果使用合并转发聊天记录</span><input id="mergedForwardResults" class="switch" type="checkbox"></label>
+            </div>
+            <div class="group-title">压缩包</div>
+            <div class="card rows" data-ponder="setArchive">
+              <label class="row"><span class="row-label">识别压缩包内的文件</span><input id="archiveExtractionEnabled" class="switch" type="checkbox"></label>
+              <div class="row"><label class="row-label" for="archiveMaxDepth">嵌套层级上限</label><input id="archiveMaxDepth" type="number" min="0" max="8" step="1" placeholder="3"></div>
+              <div class="row"><label class="row-label" for="archiveMaxMembers">成员数量上限</label><input id="archiveMaxMembers" type="number" min="1" max="5000" step="1" placeholder="300"></div>
+              <div class="row"><label class="row-label" for="archiveMaxTotalSizeMb">解压总量上限<small>MB</small></label><input id="archiveMaxTotalSizeMb" type="number" min="1" step="1" placeholder="200"></div>
+              <label class="row"><span class="row-label">告知超出上限未识别的成员</span><input id="notifyArchiveLimits" class="switch" type="checkbox"></label>
+            </div>
+          </div>
+        </section>
       </div>
-      <div class="config-group">
-        <div class="group-title">网页查询（识别码 + 验证码）</div>
-        <div class="config-grid">
-          <div class="field"><label for="portalEnabled">网页查询</label><label class="toggle-row">开放网站临时查询和下载<input id="portalEnabled" type="checkbox"></label><small class="field-hint">查询页显示识别码，用户发“/验证码 识别码”给机器人换取验证码，验证码只对该页面有效。</small></div>
-          <div class="field"><label for="portalSessionMinutes">临时查询时限（分钟）</label><input id="portalSessionMinutes" type="number" min="1" max="1440" step="1" placeholder="30"></div>
-          <div class="field"><label for="portalSessionMaxFinds">单次登录可查询次数（0 不限）</label><input id="portalSessionMaxFinds" type="number" min="0" max="10000" step="1" placeholder="0"></div>
-          <div class="field"><label for="portalAllowedGroups">可申请的群聊 ID</label><textarea id="portalAllowedGroups" placeholder="多个用逗号分隔；留空表示所有群"></textarea></div>
-          <div class="field"><label for="portalAllowedUsers">可申请的用户 ID</label><textarea id="portalAllowedUsers" placeholder="多个用逗号分隔；留空表示所有人"></textarea></div>
-          <div class="field"><label for="portalAllowPrivate">私聊申请</label><label class="toggle-row">允许私聊机器人申请验证码<input id="portalAllowPrivate" type="checkbox"></label></div>
-          <div class="field"><label for="portalPublicUrl">查询页地址</label><input id="portalPublicUrl" type="url" placeholder="https://20610728.xyz/ns/"><small class="field-hint">用户只发 /验证码 时，机器人会回复这个地址。</small></div>
-          <div class="field field-wide"><label for="portalAllowedOrigins">允许调用的网站</label><input id="portalAllowedOrigins" type="text" placeholder="https://20610728.xyz"><small class="field-hint">跨域白名单，多个用逗号分隔。</small></div>
-        </div>
-        <div id="portalStatus" class="portal-status"></div>
-      </div>
-      <div class="config-group">
-        <div class="group-title">识别与审核</div>
-        <div class="config-grid">
-          <div class="field"><label for="visionEnabled">视觉模型识别</label><label class="toggle-row">用模型识别图片和 PDF<input id="visionEnabled" type="checkbox"></label></div>
-          <div class="field"><label for="visionFileScope">模型处理范围</label><select id="visionFileScope"><option value="image_pdf">只处理图片和 PDF</option><option value="all">所有文件</option></select><small class="field-hint">视觉识别和 LLM 审核都按这个范围。</small></div>
-          <div class="field"><label for="visionReviewMaxPages">每份文件送审页数</label><input id="visionReviewMaxPages" type="number" min="0" max="100" step="1" placeholder="10"><small class="field-hint">每页每个模型调用一次；0 表示全部页（最多 100）。超出的页仍保留本地识别结果。</small></div>
-          <div class="field"><label for="visionConsensusEnabled">多模型共识</label><label class="toggle-row">综合多个模型的结果<input id="visionConsensusEnabled" type="checkbox"></label></div>
-          <div class="field field-wide"><span class="field-label" id="visionModelTargetsLabel">视觉模型</span><div id="visionModelTargets" class="check-list" role="group" aria-labelledby="visionModelTargetsLabel"></div><small class="field-hint">勾选一个或多个；都不勾则使用当前会话的模型。</small></div>
-          <div class="field"><label for="llmReviewEnabled">LLM 结果审核</label><label class="toggle-row">识别后再由 LLM 审核修正<input id="llmReviewEnabled" type="checkbox"></label></div>
-          <div class="field field-wide"><span class="field-label" id="llmReviewTargetsLabel">LLM 审核模型</span><div id="llmReviewTargets" class="check-list" role="group" aria-labelledby="llmReviewTargetsLabel"></div><small class="field-hint">勾选一个或多个；多个模型时由列表中最靠前的已勾选模型汇总。都不勾则使用当前会话的模型。</small></div>
-        </div>
-      </div>
-      <div class="config-group">
-        <div class="group-title">捕获与回复</div>
-        <div class="config-grid">
-          <div class="field"><label for="captureIntervalSeconds">批量捕获窗口（秒）</label><input id="captureIntervalSeconds" type="number" min="0" step="1" placeholder="30"><small class="field-hint">0 表示收到附件立即逐条处理。</small></div>
-          <div class="field"><label for="notifyEncodingIssues">乱码文件通告</label><label class="toggle-row">告知发送者转码的文件<input id="notifyEncodingIssues" type="checkbox"></label></div>
-          <div class="field"><label for="notifyArchiveLimits">压缩包未识别通告</label><label class="toggle-row">告知超出上限未识别的成员<input id="notifyArchiveLimits" type="checkbox"></label></div>
-          <div class="field"><label for="mergedForwardResults">查找结果样式</label><label class="toggle-row">使用合并转发聊天记录<input id="mergedForwardResults" type="checkbox"></label></div>
-        </div>
-      </div>
-      <div class="config-group">
-        <div class="group-title">压缩包</div>
-        <div class="config-grid">
-          <div class="field"><label for="archiveExtractionEnabled">压缩包捕获</label><label class="toggle-row">识别压缩包内的文件<input id="archiveExtractionEnabled" type="checkbox"></label></div>
-          <div class="field"><label for="archiveMaxDepth">嵌套层级上限</label><input id="archiveMaxDepth" type="number" min="0" max="8" step="1" placeholder="3"></div>
-          <div class="field"><label for="archiveMaxMembers">成员数量上限</label><input id="archiveMaxMembers" type="number" min="1" max="5000" step="1" placeholder="300"></div>
-          <div class="field"><label for="archiveMaxTotalSizeMb">解压总量上限（MB）</label><input id="archiveMaxTotalSizeMb" type="number" min="1" step="1" placeholder="200"></div>
-        </div>
-      </div>
-      <div class="config-group">
-        <div class="group-title">本地识别导入</div>
-        <div class="config-grid">
-          <div class="field field-wide"><label>大批量文件</label><div class="field-value">先在自己电脑上运行本地识别工具（name_searcher_local.py），再用“导入识别包”上传；服务器只校验和写索引，不跑 OCR。识别包很大时，也可以用 SFTP 放进存储目录下的 <code>import_inbox</code> 文件夹。</div></div>
-          <div class="field"><label>导入目录</label><button id="scanInboxButton" class="button" type="button">扫描导入目录</button></div>
-          <div class="field"><label for="importModelReview">导入后补跑模型</label><label class="toggle-row">导入后用视觉模型和 LLM 再识别<input id="importModelReview" type="checkbox"></label></div>
-          <div class="field"><label>已有文件</label><button id="modelReviewButton" class="button" type="button" title="对还没经过视觉模型 / LLM 的图片和 PDF 补跑一遍">补跑模型识别</button></div>
-        </div>
-      </div>
-      <p class="help">存储目录、人员库文件、旧版面板地址和访问令牌只能在 AstrBot 插件配置中修改。清理文件请用文件列表上方的“一键清理”，只删除插件保存的副本，聊天原始消息不受影响。</p>
-    </section>
+    </div>
   </main>
 
-  <dialog id="previewDialog" aria-labelledby="previewTitle">
+  <dialog id="previewDialog" aria-labelledby="previewTitle" data-ponder="preview">
     <div class="modal-head"><div><h2 id="previewTitle" class="modal-title">文件预览</h2><p id="previewSubtitle" class="modal-subtitle"></p></div><button id="closePreviewButton" class="icon-button" type="button" title="关闭预览" aria-label="关闭预览">×</button></div>
     <div class="modal-body"><div id="previewFrame" class="preview-frame"></div><dl id="previewDetails" class="details"></dl></div>
-    <div class="modal-foot"><button id="onlineViewButton" class="button" type="button" title="在 20610728.xyz 在线文档查看器中打开，文件只在浏览器本地解析" hidden>在线预览</button><a id="downloadLink" class="button primary" href="#" target="_blank" rel="noopener">下载文件</a></div>
+    <div class="modal-foot"><button id="onlineViewButton" class="btn" type="button" title="在 20610728.xyz 在线文档查看器中打开，文件只在浏览器本地解析" hidden>在线预览</button><a id="downloadLink" class="btn primary" href="#" target="_blank" rel="noopener">下载文件</a></div>
   </dialog>
-  <dialog id="viewerDialog" aria-labelledby="viewerTitle">
+  <dialog id="viewerDialog" aria-labelledby="viewerTitle" data-ponder="preview">
     <div class="modal-head"><div><h2 id="viewerTitle" class="modal-title">在线预览</h2><p id="viewerSubtitle" class="modal-subtitle">文件只在浏览器本地解析</p></div><button id="closeViewerButton" class="icon-button" type="button" title="关闭在线预览" aria-label="关闭在线预览">×</button></div>
     <div id="viewerBody" class="viewer-body"></div>
+  </dialog>
+  <dialog id="shaDialog" aria-labelledby="shaTitle" data-ponder="import">
+    <div class="modal-head"><div><h2 id="shaTitle" class="modal-title">输入 SHA256 识别码</h2><p id="shaHint" class="modal-subtitle"></p></div></div>
+    <div class="modal-body"><input id="shaInput" type="text" spellcheck="false" autocomplete="off" placeholder="64 位十六进制识别码" aria-label="SHA256 识别码"></div>
+    <div class="modal-foot"><button id="shaCancelButton" class="btn" type="button">取消</button><button id="shaOkButton" class="btn primary" type="button">导入</button></div>
   </dialog>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
@@ -712,7 +922,7 @@
       const isUpload = file => { const src = file.source || {}; return src.upload_source === 'plugin-page' || String(src.unified_msg_origin || '').startsWith('plugin-page'); };
       const els = {
         list: document.getElementById('fileList'), search: document.getElementById('searchInput'), error: document.getElementById('errorBox'),
-        note: document.getElementById('toolbarNote'), statusFilter: document.getElementById('statusFilter'), typeFilter: document.getElementById('typeFilter'), sourceFilter: document.getElementById('sourceFilter'), total: document.getElementById('statTotal'), images: document.getElementById('statImages'), docs: document.getElementById('statDocuments'), selected: document.getElementById('statSelected'), selectedCount: document.getElementById('selectedCount'),
+        note: document.getElementById('toolbarNote'), statusFilter: document.getElementById('statusFilter'), typeFilter: document.getElementById('typeFilter'), sourceFilter: document.getElementById('sourceFilter'), total: document.getElementById('statTotal'), images: document.getElementById('statImages'), docs: document.getElementById('statDocuments'), selectedCount: document.getElementById('selectedCount'),
         dot: document.getElementById('connectionDot'), connection: document.getElementById('connectionLabel'), scope: document.getElementById('restrictChatScope'), groups: document.getElementById('allowedGroupIds'), privates: document.getElementById('allowedPrivateIds'), adminOnlyCapture: document.getElementById('adminOnlyCapture'), adminIds: document.getElementById('adminIds'), mergedForwardResults: document.getElementById('mergedForwardResults'),
         progressPercent: document.getElementById('capturePercent'), progressMeta: document.getElementById('captureMeta'), progressMeter: document.getElementById('captureMeter'), progressFiles: document.getElementById('captureFiles'),
         visionEnabled: document.getElementById('visionEnabled'), visionModelTargets: document.getElementById('visionModelTargets'), visionReviewMaxPages: document.getElementById('visionReviewMaxPages'), visionConsensusEnabled: document.getElementById('visionConsensusEnabled'), captureIntervalSeconds: document.getElementById('captureIntervalSeconds'), notifyEncodingIssues: document.getElementById('notifyEncodingIssues'), notifyArchiveLimits: document.getElementById('notifyArchiveLimits'), archiveExtractionEnabled: document.getElementById('archiveExtractionEnabled'), archiveMaxDepth: document.getElementById('archiveMaxDepth'), archiveMaxMembers: document.getElementById('archiveMaxMembers'), archiveMaxTotalSizeMb: document.getElementById('archiveMaxTotalSizeMb'), llmReviewEnabled: document.getElementById('llmReviewEnabled'), llmReviewTargets: document.getElementById('llmReviewTargets'), visionFileScope: document.getElementById('visionFileScope'), importModelReview: document.getElementById('importModelReview'),
@@ -801,7 +1011,9 @@
       function updateStats() {
         const selected = [...state.selected].filter(id => state.files.some(file => fileId(file) === id)).length;
         const images = state.files.filter(isImage).length; const docs = state.files.filter(isDocument).length;
-        els.total.textContent = state.files.length; els.images.textContent = images; els.docs.textContent = docs; els.selected.textContent = selected; els.selectedCount.textContent = selected;
+        els.total.textContent = state.files.length; els.images.textContent = images; els.docs.textContent = docs; els.selectedCount.textContent = selected;
+        els.note.textContent = `${state.filtered.length} / ${state.files.length} 个文件${selected ? ` · 已选 ${selected}` : ''}`;
+        document.querySelectorAll('[data-sel-count]').forEach(node => { node.textContent = selected; node.hidden = selected === 0; });
         const deleteButton = document.getElementById('deleteSelectedButton');
         deleteButton.disabled = selected === 0 || deleteButton.dataset.busy === '1';
         const downloadSelected = document.getElementById('downloadSelectedButton');
@@ -1082,6 +1294,7 @@
       const blobToBase64 = blob => new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(String(reader.result || '').split(',', 2)[1] || ''); reader.onerror = () => reject(reader.error || new Error('读取文件失败')); reader.readAsDataURL(blob); });
       const modelReviewNote = info => info && Number(info.queued) > 0 ? `；${Number(info.queued)} 个图片 / PDF 已排队补跑模型识别` : '';
       const importSummary = result => `新增 ${Number(result.created) || 0}，补全 ${Number(result.updated) || 0}，已存在 ${Number(result.exists) || 0}${Array.isArray(result.archive_limits) && result.archive_limits.length ? `；${result.archive_limits.length} 个压缩包有成员超出上限未识别，详见文件详情` : ''}`;
+      const askSha256 = name => (typeof window.__nsAskSha256 === 'function' ? window.__nsAskSha256(name) : Promise.resolve(''));
       const parseSha256 = value => { const match = String(value || '').toLowerCase().match(/\b[0-9a-f]{64}\b/); return match ? match[0] : ''; };
       async function importBundle(files) {
         const list = [...(files || [])];
@@ -1090,8 +1303,8 @@
         const sidecars = list.filter(item => item !== file && /\.(sha256|txt)$/i.test(item.name));
         const sidecar = sidecars.find(item => item.name === `${file.name}.sha256`) || sidecars.find(item => item.name.replace(/\.(sha256|txt)$/i, '') === file.name.replace(/\.zip$/i, '')) || sidecars[0];
         let sha256 = sidecar ? parseSha256(await sidecar.text()) : '';
-        if (!sha256) sha256 = parseSha256(window.prompt(`请输入 ${file.name} 的 SHA256 识别码（本地识别工具打包后给出，也保存在同名 .sha256 文件里）`, '') || '');
-        if (!sha256) { showError('没有有效的 SHA256 识别码，已取消导入。请同时选择 zip 和对应的 .sha256 文件，或粘贴 64 位识别码。'); return; }
+        if (!sha256) sha256 = parseSha256(await askSha256(file.name));
+        if (!sha256) { showError('没有有效的 SHA256 识别码，已取消导入。请同时选择 zip 和对应的 .sha256 文件，或在弹出的输入框里粘贴 64 位识别码。'); return; }
         const CHUNK = 2 * 1024 * 1024; const uploadId = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 12)}`.replace(/[^A-Za-z0-9]/g, '').padEnd(12, '0');
         bundleButton.disabled = true; showError('');
         try {
@@ -1140,7 +1353,7 @@
       els.list.addEventListener('change', event => { const checkbox = event.target.closest('[data-select]'); if (!checkbox) return; const id = checkbox.dataset.select; checkbox.checked ? state.selected.add(id) : state.selected.delete(id); updateStats(); });
       const findEls = { form: document.getElementById('findForm'), input: document.getElementById('findInput'), button: document.getElementById('findButton'), filter: document.getElementById('findFilterButton'), clear: document.getElementById('findClearButton'), summary: document.getElementById('findSummary'), results: document.getElementById('findResults') };
       state.findIds = null; state.findResultIds = [];
-      const setFindFilter = ids => { state.findIds = ids ? new Set(ids) : null; findEls.filter.textContent = state.findIds ? '显示全部文件' : '只看这些文件'; state.expanded = Boolean(state.findIds); render(); };
+      const setFindFilter = ids => { state.findIds = ids ? new Set(ids) : null; findEls.filter.textContent = state.findIds ? '显示全部文件' : '只看这些文件'; document.body.toggleAttribute('data-find-filter', Boolean(state.findIds)); state.expanded = Boolean(state.findIds); render(); };
       const renderFind = result => {
         const names = Array.isArray(result && result.names) ? result.names : [];
         state.findResultIds = [...new Set(names.flatMap(group => (group.files || []).map(item => String(item.id))))];
@@ -1150,7 +1363,7 @@
         if (!result || result.ok === false) { findEls.summary.textContent = text(result && result.message, '查找失败'); findEls.results.innerHTML = ''; return; }
         if (!names.length) { findEls.summary.textContent = `未找到“${text(result.query)}”。${result.wildcard ? '* 表示一个或多个字，? 表示一个字。' : '可以试试通配符，如 张*。'}`; findEls.results.innerHTML = ''; return; }
         const more = Number(result.truncated) ? `，另有 ${Number(result.truncated)} 个姓名未显示，请缩小范围` : '';
-        findEls.summary.textContent = `${result.wildcard ? '通配符' : '姓名'}“${text(result.query)}”：${Number(result.name_count) || names.length} 个姓名，涉及 ${Number(result.file_count) || state.findResultIds.length} 个文件${more}。点文件名可预览。`;
+        findEls.summary.textContent = `${result.wildcard ? '通配符' : '姓名'}“${text(result.query)}”：${Number(result.name_count) || names.length} 个姓名，涉及 ${Number(result.file_count) || state.findResultIds.length} 个文件${more}。`;
         findEls.results.innerHTML = names.map(group => {
           const files = Array.isArray(group.files) ? group.files : []; const library = Array.isArray(group.library) ? group.library : [];
           const chips = files.map(item => `<button class="find-chip" type="button" data-find-file="${escape(item.id)}" title="${escape(text(item.line, ''))}">${escape(text(item.name, '未命名文件'))}</button>`).join('') + (library.length ? '<span class="find-chip" aria-disabled="true">人员库</span>' : '');
@@ -1209,6 +1422,465 @@
         catch (error) { showError(`下载失败：${error.message}`); }
       });
       loadFiles(); loadConfig(); loadProgress(); window.setInterval(loadProgress, 1000);
+    })();
+  </script>
+  <script>
+    /* 1.14.0：板块导航、工具条菜单、两次确认、思索（Ponder，按住 G）。只读写界面，不碰数据请求。 */
+    (() => {
+      const $ = id => document.getElementById(id);
+      const store = { get(key) { try { return localStorage.getItem(key); } catch (_) { return null; } }, set(key, value) { try { localStorage.setItem(key, value); } catch (_) {} } };
+      const reducedMotion = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+      const isMac = /Mac|iPhone|iPad/i.test(navigator.platform || navigator.userAgent || '');
+      const MOD = isMac ? '⌘' : 'Ctrl';
+
+      /* ---------- 板块 ---------- */
+      const TABS = ['overview', 'find', 'library', 'settings'];
+      const SUBS = ['scope', 'portal', 'vision', 'capture'];
+      let currentTab = TABS.includes(store.get('ns-tab')) ? store.get('ns-tab') : 'overview';
+      let currentSub = SUBS.includes(store.get('ns-settings-sub')) ? store.get('ns-settings-sub') : 'scope';
+      function showTab(name, remember = true) {
+        if (!TABS.includes(name)) return;
+        currentTab = name;
+        document.querySelectorAll('[data-page]').forEach(page => { page.hidden = page.dataset.page !== name; });
+        document.querySelectorAll('.nav-item[data-tab]').forEach(item => { if (item.dataset.tab === name) item.setAttribute('aria-current', 'page'); else item.removeAttribute('aria-current'); });
+        if (remember) store.set('ns-tab', name);
+      }
+      function showSub(name, remember = true) {
+        if (!SUBS.includes(name)) return;
+        currentSub = name;
+        document.querySelectorAll('[data-sub-page]').forEach(page => { page.hidden = page.dataset.subPage !== name; });
+        document.querySelectorAll('.seg [data-sub]').forEach(tab => tab.setAttribute('aria-selected', String(tab.dataset.sub === name)));
+        if (remember) store.set('ns-settings-sub', name);
+      }
+      document.querySelectorAll('.nav-item[data-tab]').forEach(item => item.addEventListener('click', () => showTab(item.dataset.tab)));
+      document.querySelectorAll('.seg [data-sub]').forEach(tab => tab.addEventListener('click', () => showSub(tab.dataset.sub)));
+      showTab(currentTab, false); showSub(currentSub, false);
+      // “只看这些文件”打开后直接切到文件库；文件库顶部的提示条可一键恢复全部文件
+      $('findFilterButton').addEventListener('click', () => { if (document.body.hasAttribute('data-find-filter')) showTab('library'); });
+      $('findFilterChip').addEventListener('click', () => { if (!$('findFilterButton').disabled || document.body.hasAttribute('data-find-filter')) $('findFilterButton').click(); });
+      $('errorBox').addEventListener('click', () => { $('errorBox').hidden = true; });
+
+      /* ---------- 工具条菜单 ---------- */
+      const menus = [...document.querySelectorAll('details.menu')];
+      const closeMenus = except => menus.forEach(menu => { if (menu !== except && menu.open) menu.open = false; });
+      menus.forEach(menu => {
+        menu.addEventListener('toggle', () => {
+          if (!menu.open) return;
+          closeMenus(menu);
+          const pop = menu.querySelector('.menu-pop'); if (!pop || !pop.getBoundingClientRect) return;
+          if (!menu.dataset.alignFixed) { menu.removeAttribute('data-align'); const rect = pop.getBoundingClientRect(); if (rect.right > window.innerWidth - 8) menu.setAttribute('data-align', 'right'); }
+        });
+        // 点了菜单项就收起（两次确认的第一次点击会被拦下，菜单保持展开）
+        menu.querySelector('.menu-pop').addEventListener('click', event => { const item = event.target.closest('.menu-item'); if (item && !item.classList.contains('armed')) window.setTimeout(() => { menu.open = false; }, 0); });
+        // 正在上传/打包时把进度显示在收起的菜单按钮上
+        const busy = menu.querySelector('.menu-busy');
+        const syncBusy = () => { const item = [...menu.querySelectorAll('.menu-item')].find(node => { const lbl = node.querySelector('.lbl'); return node.disabled && (lbl ? lbl.textContent.trim() !== node.dataset.label : node.textContent.trim() !== node.dataset.label); }); const value = item ? item.textContent.trim() : ''; if (busy && busy.textContent !== value) busy.textContent = value; };
+        if (window.MutationObserver) new MutationObserver(syncBusy).observe(menu.querySelector('.menu-pop'), { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['disabled'] });
+      });
+      $('menuCleanup').dataset.alignFixed = '1';
+      document.addEventListener('click', event => { menus.forEach(menu => { if (menu.open && !menu.contains(event.target)) menu.open = false; }); });
+
+      /* ---------- 删除、清理：再点一次确认 ---------- */
+      const ARMED = ['deleteSelectedButton', 'clearFailedButton', 'clearAllButton'];
+      const armTimers = {};
+      const disarm = button => { clearTimeout(armTimers[button.id]); button.classList.remove('armed'); const lbl = button.querySelector('.lbl'); if (lbl) lbl.textContent = button.dataset.label; };
+      document.addEventListener('click', event => {
+        const button = event.target.closest && event.target.closest(ARMED.map(id => `#${id}`).join(','));
+        if (!button || button.disabled) return;
+        if (button.classList.contains('armed')) { disarm(button); return; }
+        event.preventDefault(); event.stopImmediatePropagation();
+        ARMED.forEach(id => { const other = $(id); if (other && other !== button) disarm(other); });
+        button.classList.add('armed'); const lbl = button.querySelector('.lbl'); if (lbl) lbl.textContent = '再点一次确认';
+        armTimers[button.id] = setTimeout(() => disarm(button), 3000);
+      }, true);
+
+      /* ---------- SHA256 输入框（沙箱里没有 prompt） ---------- */
+      window.__nsAskSha256 = name => new Promise(resolve => {
+        const dialog = $('shaDialog'); const input = $('shaInput');
+        $('shaHint').textContent = `${name}：没有找到同名 .sha256 文件，请粘贴本地识别工具打包后给出的识别码`;
+        input.value = '';
+        const finish = value => { $('shaOkButton').removeEventListener('click', ok); $('shaCancelButton').removeEventListener('click', cancel); dialog.removeEventListener('cancel', cancel); input.removeEventListener('keydown', enter); if (typeof dialog.close === 'function') { if (dialog.open) dialog.close(); } else dialog.removeAttribute('open'); resolve(value); };
+        const ok = () => finish(input.value.trim()); const cancel = event => { if (event) event.preventDefault(); finish(''); };
+        const enter = event => { if (event.key === 'Enter') { event.preventDefault(); ok(); } };
+        $('shaOkButton').addEventListener('click', ok); $('shaCancelButton').addEventListener('click', cancel); dialog.addEventListener('cancel', cancel); input.addEventListener('keydown', enter);
+        if (typeof dialog.showModal === 'function') dialog.showModal(); else dialog.setAttribute('open', '');
+        try { input.focus(); } catch (_) {}
+      });
+
+      /* ---------- 思索（Ponder）讲解内容 ---------- */
+      // 每个目标：name + chapters[{t 章节名, x 讲解, at 聚焦元素（默认目标本身）, go 先切到的板块 'tab' 或 'settings/子分组', open 讲解时展开的菜单}]
+      const PONDER = {
+        page: { name: '整个面板', chapters: [
+          { t: '板块', at: '[data-ponder="nav"]', x: '面板分成四个板块：概览看进度和控制任务，查找按姓名找文件，文件库管理所有文件，设置调整插件。手机上板块在顶部横排。' },
+          { t: '概览', go: 'overview', at: '[data-page="overview"]', x: '概览里是文件数量、最近一次捕获任务的进度，以及“暂停 / 终止”两个控制按钮。' },
+          { t: '查找', go: 'find', at: '[data-page="find"] .finder', x: '输入姓名或昵称，列出所在的文件；支持通配符 * 和 ?。结果可以一键下载，或让文件库只显示这些文件。' },
+          { t: '文件库', go: 'library', at: '[data-page="library"] .workbench', x: '所有捕获、上传和导入的文件都在这里。上面一行筛选和排序，下面一行是全选和“导入 / 下载 / 清理”三个菜单。' },
+          { t: '设置', go: 'settings', at: '[data-page="settings"] .seg', x: '设置分四组：聊天范围、网页查询、识别与审核、捕获与压缩包。改完点右上角“保存配置”，四组一起保存。' },
+          { t: '思索', at: '#ponderButton', x: `想了解某一块时，把鼠标停在它上面按住 G，擦除走满就会进入那一块的讲解；按住 ${MOD}+G 讲解整页。手机上点“思索”，再点想了解的板块。` }
+        ] },
+        header: { name: '标题栏', chapters: [
+          { t: '连接状态', at: '#heroEyebrow', x: '圆点表示插件服务状态：绿色已连接，红色无法连接，橙色表示已暂停。旁边是当前插件版本。' },
+          { t: '思索按钮', at: '#ponderButton', x: `点“思索”进入点选模式，再点任意板块即可看它的讲解。电脑上也可以悬停后按住 G，或按住 ${MOD}+G 讲解整页。` }
+        ] },
+        nav: { name: '板块导航', chapters: [
+          { t: '切换板块', x: '点这里在概览、查找、文件库和设置之间切换；面板会记住上次打开的板块。' }
+        ] },
+        overview: { name: '概览', chapters: [
+          { t: '文件统计', at: '[data-ponder="stats"]', x: '资料库里已捕获的文件总数，其中图片和文档、表格各有多少。' },
+          { t: '捕获进度', at: '#captureMeter', x: '最近一次捕获任务的进度，每秒刷新一次。' },
+          { t: '阶段', at: '#captureMeta', x: '依次显示：收集附件、下载文件、本地解析、视觉模型审核、多模型共识、LLM 审核、完成。捕获窗口未结束时会显示“窗口至 几点几分”。' },
+          { t: '已捕获内容', at: '#captureFiles', x: '这次任务捕获到的文件名。文件库“来源”筛选里的“最近一次捕获”就是这一批。' },
+          { t: '暂停 / 终止', at: '[data-ponder="controls"]', x: '暂停后不再捕获新附件，识别在当前文件完成后停下；终止会取消所有进行中和排队的任务，要在 3 秒内再点一次确认。' }
+        ] },
+        stats: { name: '文件统计', chapters: [
+          { t: '已捕获文件', at: '.stat:nth-child(1)', x: '资料库里的文件总数，包括聊天捕获、插件页上传和本地识别导入的文件。' },
+          { t: '图片', at: '.stat:nth-child(2)', x: '图片可以在文件库里直接预览，也可以在聊天里用 /图片转表格 把图片 OCR 成 CSV。' },
+          { t: '文档与表格', at: '.stat:nth-child(3)', x: 'PDF、Word、表格、演示文稿等文档，都能下载原始文件，也能在线预览。' }
+        ] },
+        progress: { name: '捕获进度', chapters: [
+          { t: '进度条', at: '#captureMeter', x: '多个附件默认先在批量捕获窗口里收集，再统一处理；这里显示的是最近一次任务的完成比例。' },
+          { t: '阶段与当前文件', at: '#captureMeta', x: '状态 · 阶段 · 已完成/总数 · 正在处理的文件和模型。“内存不足，暂停中”表示服务器可用内存低于下限，会在两个文件之间等待。' },
+          { t: '已捕获内容', at: '#captureFiles', x: '这一批的文件名。想只看这一批，到文件库把来源选成“最近一次捕获”。' },
+          { t: '暂停 / 终止', at: '[data-ponder="controls"]', x: '暂停和终止只影响捕获和识别，不会删除任何已保存的文件。' }
+        ] },
+        controls: { name: '暂停 / 终止', chapters: [
+          { t: '暂停', at: '#pauseButton', x: '暂停后不再捕获新附件，正在识别的文件完成后暂停。按钮会变成“继续”，标题下的状态显示“已暂停”。' },
+          { t: '继续', at: '#pauseButton', x: '再点“继续”恢复捕获和识别，排队中的文件会接着处理。' },
+          { t: '终止', at: '#stopButton', x: '终止会取消所有正在进行和排队的捕获、识别任务，并丢弃窗口里还没处理的附件。被终止的文件标记为“已终止”，不会自动恢复。' },
+          { t: '两次确认', at: '#stopButton', x: '第一次点按钮会变成“确认终止”，3 秒内再点一次才会执行；不点就自动复原。' }
+        ] },
+        find: { name: '查找', chapters: [
+          { t: '输入姓名', at: '#findForm', x: '输入姓名或昵称后按回车或点“查找”，会在所有已识别文件和人员库里查找这个人。' },
+          { t: '通配符', at: '#findInput', x: '* 表示一个或多个字，? 表示一个字，全角＊？同样可用：张* 列出所有张姓姓名，王小? 匹配王小明、王小虎。' },
+          { t: '结果', at: '#findResults', x: '结果按姓名分组，每个文件是一个按钮，点一下就能预览；“人员库”表示人员库里的记录。姓名太多时只显示一部分，请缩小范围。' },
+          { t: '只看这些文件', at: '#findFilterButton', x: '文件库只显示查找结果中的文件，并自动切过去；再点“显示全部文件”或文件库里的提示条即可恢复。' },
+          { t: '一键下载', at: '#findDownloadButton', x: '把结果里的全部文件打包成一个 zip 下载（最多 1000 个、1 GB）；只有一个文件时直接下载。' },
+          { t: '清除', at: '#findClearButton', x: '清空输入和结果，同时取消“只看这些文件”。' }
+        ] },
+        findInput: { name: '查找输入', chapters: [
+          { t: '姓名或昵称', at: '#findInput', x: '姓名需作为完整词出现：“张三”不会命中“张三丰”。找不到完整姓名时才显示包含匹配。' },
+          { t: '通配符', at: '#findInput', x: '* 表示一个或多个字，? 表示一个字：张* 列出张三、张三丰等所有张姓姓名，王小? 匹配王小明、王小虎。全角＊？同样可用。' }
+        ] },
+        findResults: { name: '查找结果', chapters: [
+          { t: '按姓名分组', x: '每个命中的姓名一组，旁边是涉及的文件数；只有一个文件时会显示命中的那一行文字。' },
+          { t: '预览文件', x: '点文件名打开预览；如果提示“文件列表还没有这个文件”，到文件库点刷新后再试。' }
+        ] },
+        findActions: { name: '结果操作', chapters: [
+          { t: '只看这些文件', at: '#findFilterButton', x: '文件库只显示查找结果中的文件，再点一次恢复全部。' },
+          { t: '一键下载', at: '#findDownloadButton', x: '结果里的全部文件打成一个 zip；下载失败的文件会自动跳过。' },
+          { t: '清除', at: '#findClearButton', x: '清空这次查找。' }
+        ] },
+        library: { name: '文件库', chapters: [
+          { t: '筛选', at: '[data-ponder="libraryFilter"]', x: '关键词同时匹配文件名、来源、类型、状态和识别文本；还可以按类型、来源、状态筛选，按上传时间或文件名排序。排序会被记住。' },
+          { t: '列表', at: '#fileList', x: '筛选结果超过 5 个时只显示前 5 个，点“展开其余 N 个文件”查看全部；改变筛选会重新折叠。点“查看”或按回车打开预览。' },
+          { t: '选择', at: '#selectAllButton', x: '勾选文件后可以批量下载、删除或补跑模型。“全选”作用于全部筛选结果，包括折叠起来的文件；已选数量显示在顶部计数和“下载”按钮上。' },
+          { t: '导入', at: '#menuImport', open: 'menuImport', x: '“导入”里是批量上传、导入识别包、扫描导入目录和补跑模型识别。' },
+          { t: '下载', at: '#menuDownload', open: 'menuDownload', x: '“下载所选”打包勾选的文件，“一键下载”打包当前列表里的全部文件。' },
+          { t: '清理', at: '#menuCleanup', open: 'menuCleanup', x: '删除所选、清理下载失败、一键清理。都只删除插件保存的副本，聊天原始消息不受影响，每项都要再点一次确认。' }
+        ] },
+        libraryFilter: { name: '筛选与排序', chapters: [
+          { t: '关键词', at: '#searchInput', x: '匹配文件名、来源、类型、状态和识别文本。' },
+          { t: '类型 / 来源 / 状态', at: '#typeFilter', x: '类型：图片、文档、表格、演示文稿、压缩文件、其他。来源：聊天捕获、插件页上传、本地识别导入、最近一次捕获。状态：已识别、待识别 / 识别中、下载或识别失败。' },
+          { t: '排序', at: '#sortSelect', x: '按上传时间最新或最早在前，或按文件名升降序；电脑上也可以点列表表头“文件”“来源 / 上传时间”切换。选择会被记住。' },
+          { t: '刷新', at: '#refreshButton', x: '重新读取文件列表和捕获进度。' }
+        ] },
+        libraryActions: { name: '批量操作', chapters: [
+          { t: '全选', at: '#selectAllButton', x: '选中当前筛选结果里的全部文件（包括折叠的），再点取消全选。' },
+          { t: '导入', at: '#menuImport', open: 'menuImport', x: '上传文件、导入本地识别包、扫描导入目录、补跑模型识别。' },
+          { t: '下载', at: '#menuDownload', open: 'menuDownload', x: '下载所选或当前列表的全部文件，多个文件打包成一个 zip。' },
+          { t: '清理', at: '#menuCleanup', open: 'menuCleanup', x: '删除所选、清理下载失败、一键清理，都需要再点一次确认。' }
+        ] },
+        fileList: { name: '文件列表', chapters: [
+          { t: '每一行', x: '缩略图、文件名、类型、状态和捕获时间；电脑上还显示大小和来源。勾选框用于批量操作。' },
+          { t: '状态', x: '等待识别、识别中、已识别、识别失败、无可提取文本、仅保存、部分解压、下载失败、已终止。本地识别工具导入的文件会注明是否已由 LLMs 识别和审核。' },
+          { t: '查看与删除', x: '“查看”打开预览和详细信息（失败原因、压缩包来源、OCR 置信度、识别文本等）；“删”直接删除这一个文件。' },
+          { t: '折叠', x: '超过 5 个文件时折叠，点底部虚线按钮展开或收起。' }
+        ] },
+        import: { name: '导入', chapters: [
+          { t: '批量上传', at: '#uploadButton', open: 'menuImport', x: '从本机一次选择多张图片、文档、表格或压缩包，单个文件不超过插件设定的大小上限。服务器排队识别，流程和聊天附件完全一样。' },
+          { t: '本地识别工具', at: '#bundleButton', open: 'menuImport', x: '服务器配置低时，先在自己电脑上识别：安装 requirements-local.txt 后运行“本地识别GUI.bat”，或 python name_searcher_local.py run 文件夹，生成 bundle-时间.zip 和同名 .sha256 文件。' },
+          { t: '导入识别包', at: '#bundleButton', open: 'menuImport', x: '同时选上 zip 和它的 .sha256 文件。识别包按 2MB 分片上传，服务器先校验整个识别包的 SHA256，再逐个文件校验后写入，不做 OCR；重复文件不会重复导入。没有 .sha256 时会弹出输入框让你粘贴识别码。' },
+          { t: '扫描导入目录', at: '#scanInboxButton', open: 'menuImport', x: '很大的识别包可以用 SFTP 连同 .sha256 一起放进存储目录下的 import_inbox/，再点这里导入；导入完成的包会移到 import_inbox/done/。' },
+          { t: '补跑模型识别', at: '#modelReviewButton', open: 'menuImport', x: '本地工具不调用 AstrBot 的视觉模型和 LLM。这里对还没经过模型的图片和 PDF 补跑一遍；勾选了文件就只补跑所选。设置里开着“导入后再识别”时，导入后会自动排队。' }
+        ] },
+        download: { name: '下载', chapters: [
+          { t: '下载所选', at: '#downloadSelectedButton', open: 'menuDownload', x: '把勾选的文件打包成一个 zip；只选了一个文件时直接下载原文件。' },
+          { t: '一键下载', at: '#downloadAllButton', open: 'menuDownload', x: '把当前列表（含筛选结果）里的全部文件打包。最多 1000 个、1 GB，下载失败的文件会自动跳过；打包好的 zip 30 分钟后自动清理。' }
+        ] },
+        cleanup: { name: '清理', chapters: [
+          { t: '删除所选', at: '#deleteSelectedButton', open: 'menuCleanup', x: '删除勾选的文件。第一次点击变成“再点一次确认”，3 秒内再点才会执行。' },
+          { t: '清理下载失败', at: '#clearFailedButton', open: 'menuCleanup', x: '只删除下载失败的记录，例如 QQ 没有提供下载地址、超过大小上限的文件。' },
+          { t: '一键清理', at: '#clearAllButton', open: 'menuCleanup', x: '删除插件保存的全部已下载文件。只删除插件的副本，聊天原始消息不受影响。' },
+          { t: '权限', at: '#menuCleanup', x: '删除受插件配置 allow_panel_delete 保护；关闭时面板删除会被拒绝。列表每行的“删”按钮会直接删除那一个文件。' }
+        ] },
+        preview: { name: '预览', chapters: [
+          { t: '内嵌预览', at: '#previewFrame', x: '图片直接显示；PDF 在支持的浏览器里内嵌显示。其他类型可以下载或在线预览。' },
+          { t: '详细信息', at: '#previewDetails', x: '状态、失败原因、压缩包来源和未识别成员、OCR 置信度、图片清晰度、视觉复核页数、识别文本和文件 ID。' },
+          { t: '下载文件', at: '#downloadLink', x: '下载这一个原始文件。' },
+          { t: '在线预览', at: '#onlineViewButton', x: '用 20610728.xyz 在线文档查看器打开表格、Word、文本和图片，文件只在浏览器本地解析。AstrBot 面板里不能弹出新标签，所以会在面板内的窗口里打开；面板里的 PDF 请用内嵌预览或下载。' }
+        ] },
+        settings: { name: '设置', chapters: [
+          { t: '四个分组', at: '[data-ponder="settingsTabs"]', x: '聊天范围、网页查询、识别与审核、捕获与压缩包。切换分组不会丢失没保存的修改。' },
+          { t: '保存配置', at: '#saveConfigButton', x: '一次保存全部分组，保存后立即生效；网页查询服务会按新设置自动启停或换端口。' },
+          { t: '只能在 AstrBot 改的', at: '[data-ponder="settingsTabs"]', x: '存储目录、人员库文件、旧版面板地址和访问令牌等只能在 AstrBot 插件配置中修改，面板提交这些项会被忽略。' }
+        ] },
+        settingsTabs: { name: '设置分组', chapters: [
+          { t: '分组', x: '点击切换分组；每组的修改都由右上角“保存配置”一起保存。' }
+        ] },
+        setScope: { name: '聊天范围与权限', chapters: [
+          { t: '仅在指定聊天中启用', go: 'settings/scope', at: '#restrictChatScope', x: '开启后只在下面列出的群聊和私聊中捕获附件、响应命令；范围外的消息完全忽略。列表为空等于禁用该类聊天。' },
+          { t: '群聊和私聊 ID', go: 'settings/scope', at: '#allowedGroupIds', x: '多个 ID 用逗号、分号、空格或换行分隔，* 表示该类型的所有聊天。' },
+          { t: '仅捕获管理员文件', go: 'settings/scope', at: '#adminOnlyCapture', x: '开启后只捕获管理员 ID 里的用户发送的附件；只限制文件捕获，不限制 /查找 等命令。管理员列表为空时不会捕获任何文件。' }
+        ] },
+        setAdmin: { name: '捕获权限', chapters: [
+          { t: '仅捕获管理员文件', at: '#adminOnlyCapture', x: '只捕获管理员发送的附件，命令仍按聊天范围正常工作。' },
+          { t: '管理员 ID', at: '#adminIds', x: '填用户 ID，多个用逗号分隔；为空时不会捕获任何文件。' }
+        ] },
+        setPortal: { name: '网页查询', chapters: [
+          { t: '开放网页查询', go: 'settings/portal', at: '#portalEnabled', x: '开启后插件提供网页查询接口，需要由 Caddy / Nginx 反代到 HTTPS 域名。保存后服务自动启动或停止。' },
+          { t: '识别码 → 验证码', go: 'settings/portal', at: '#portalEnabled', x: '查询页显示识别码，用户在允许的群或私聊发“/验证码 识别码”（也可用 /查询码），机器人回复 6 位验证码。验证码只对那个页面有效，别人在群里看到也用不了；输错 5 次作废。' },
+          { t: '时限与次数', go: 'settings/portal', at: '#portalSessionMinutes', x: '验证通过后可在时限内查询和下载查询结果里的文件；“单次登录可查询次数”为 0 表示不限。' },
+          { t: '谁可以申请', go: 'settings/portal', at: '[data-ponder="setPortalWho"]', x: '可申请的群聊留空表示所有群，可申请的用户留空表示所有人；私聊开关决定能否私聊机器人申请验证码。' },
+          { t: '查询页地址', go: 'settings/portal', at: '#portalPublicUrl', x: '用户只发 /验证码 不带识别码时，机器人回复这个地址。' },
+          { t: '允许调用的网站', go: 'settings/portal', at: '#portalAllowedOrigins', x: '跨域白名单：哪些网站的查询页可以调用接口，多个用逗号分隔，例如 https://20610728.xyz。' },
+          { t: '运行状态', go: 'settings/portal', at: '[data-ponder="portalStatus"]', x: '显示服务是否运行、在线会话（可踢下线）、用户画像、已封禁 IP / 指纹（可解封）和最近记录。记录默认显示 3 条，可逐条删除，“清空”需要点两次。' }
+        ] },
+        setPortalWho: { name: '谁可以申请', chapters: [
+          { t: '私聊申请', at: '#portalAllowPrivate', x: '允许用户私聊机器人发 /验证码 申请。' },
+          { t: '群聊与用户', at: '#portalAllowedGroups', x: '群聊留空 = 所有群，用户留空 = 所有人；多个 ID 用逗号分隔。' }
+        ] },
+        setPortalSite: { name: '查询页', chapters: [
+          { t: '查询页地址', at: '#portalPublicUrl', x: '用户只发 /验证码 时，机器人回复这个地址。' },
+          { t: '允许调用的网站', at: '#portalAllowedOrigins', x: '跨域白名单，填查询页所在网站的地址，多个用逗号分隔。' }
+        ] },
+        portalStatus: { name: '网页查询运行状态', chapters: [
+          { t: '服务与会话', x: '服务状态和当前在线人数；在线会话可以“踢下线”。' },
+          { t: '画像与封禁', x: '用户画像统计每人的申请、登录、查询、下载次数；同一 IP 短时间请求过多或违规会被永久封禁，可在这里解封。' },
+          { t: '最近记录', x: '默认显示 3 条，其余点“展开”；每条可删除，“清空”要点两次确认。' }
+        ] },
+        setVision: { name: '识别与审核', chapters: [
+          { t: '视觉模型识别', go: 'settings/vision', at: '#visionEnabled', x: '用 AstrBot 的模型逐页识别图片和 PDF；模型不可用时自动保留本地 OCR 结果。' },
+          { t: '处理范围', go: 'settings/vision', at: '#visionFileScope', x: '视觉识别和 LLM 审核都按这个范围：默认只处理图片和 PDF，改成“所有文件”会处理全部文件。' },
+          { t: '送审页数', go: 'settings/vision', at: '#visionReviewMaxPages', x: '每页每个模型调用一次；0 表示全部页（最多 100）。超出的页仍保留本地识别结果。' },
+          { t: '多模型与共识', go: 'settings/vision', at: '#visionModelTargets', x: '可勾选一个或多个视觉模型；都不勾则用当前会话的模型。开启“多模型共识”时综合多个模型的结果。' },
+          { t: 'LLM 审核', go: 'settings/vision', at: '[data-ponder="setLlm"]', x: '识别后再由 LLM 审核修正姓名、班级和专业。多个审核模型时，由列表中最靠前的已勾选模型汇总；都不勾则用当前会话的模型。' },
+          { t: '导入后再识别', go: 'settings/vision', at: '#importModelReview', x: '本地识别包导入后，图片和 PDF 自动排队交给所选视觉模型和 LLM 再识别一遍（需要开启视觉识别或 LLM 审核）。' }
+        ] },
+        setLlm: { name: 'LLM 审核', chapters: [
+          { t: 'LLM 审核', at: '#llmReviewEnabled', x: '识别后由 LLM 审核修正结果；原始识别文本仍保留，查找时都能命中。' },
+          { t: '审核模型', at: '#llmReviewTargets', x: '勾选一个或多个；多个时由最靠前的已勾选模型汇总。都不勾则用当前会话的模型。' }
+        ] },
+        setImport: { name: '本地识别导入', chapters: [
+          { t: '导入后再识别', at: '#importModelReview', x: '开启后，导入的识别包里的图片和 PDF 会在后台逐个交给视觉模型和 LLM 再识别。已有文件可用文件库“导入”菜单里的“补跑模型识别”。' }
+        ] },
+        setCapture: { name: '捕获与压缩包', chapters: [
+          { t: '批量捕获窗口', go: 'settings/capture', at: '#captureIntervalSeconds', x: '窗口内收到的多个附件合并成一个任务统一处理，默认 30 秒；填 0 表示收到附件立即逐条处理。' },
+          { t: '乱码文件通告', go: 'settings/capture', at: '#notifyEncodingIssues', x: '把发生转码的文件名和源编码告诉发送者；关闭只是不通告，自动转码照常进行。' },
+          { t: '查找结果样式', go: 'settings/capture', at: '#mergedForwardResults', x: '开启后 /查找 的结果显示为合并转发聊天记录，并尽量附带命中的图片或文件；QQ / OneBot 体验最好。' },
+          { t: '压缩包', go: 'settings/capture', at: '[data-ponder="setArchive"]', x: '自动展开 ZIP、7Z、RAR、TAR 等压缩包，包内文件单独识别。嵌套层级、成员数量和解压总量都有上限，超出的成员不识别。' },
+          { t: '未识别通告', go: 'settings/capture', at: '#notifyArchiveLimits', x: '压缩包里有成员超出上限没有识别时，告知发送者是哪些成员。' }
+        ] },
+        setArchive: { name: '压缩包', chapters: [
+          { t: '压缩包捕获', at: '#archiveExtractionEnabled', x: '识别压缩包内的图片、文档、表格以及嵌套的压缩包；压缩包本体和包内路径都会保留。' },
+          { t: '上限', at: '#archiveMaxDepth', x: '嵌套层级（0–8）、成员数量（1–5000）和解压总量（MB）三个上限，防止压缩炸弹；超出的成员会在文件详情里列出。' },
+          { t: '未识别通告', at: '#notifyArchiveLimits', x: '有成员超出上限时告知发送者。' }
+        ] }
+      };
+
+      /* ---------- 思索：界面 ---------- */
+      const SVG = { prev: '<svg viewBox="0 0 24 24"><path d="M7 5h2v14H7zM19 5v14L10 12z"/></svg>', next: '<svg viewBox="0 0 24 24"><path d="M15 5h2v14h-2zM5 5l9 7-9 7z"/></svg>', play: '<svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg>', pause: '<svg viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>', replay: '<svg viewBox="0 0 24 24"><path d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg>', bulb: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg>' };
+      const escapeHtml = value => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      const keycaps = combo => combo.split(' ').filter(Boolean).map(key => `<kbd>${escapeHtml(key)}</kbd>`).join('');
+      const raf = window.requestAnimationFrame ? window.requestAnimationFrame.bind(window) : fn => setTimeout(() => fn(Date.now()), 16);
+      const caf = window.cancelAnimationFrame ? window.cancelAnimationFrame.bind(window) : clearTimeout;
+      const now = () => (window.performance && performance.now ? performance.now() : Date.now());
+      const visible = el => !!el && el.isConnected && (el.getClientRects ? el.getClientRects().length > 0 : true) && !el.closest('[hidden]');
+      const targetOf = el => { let node = el && el.nodeType === 1 ? el : el && el.parentElement; while (node) { const hit = node.closest && node.closest('[data-ponder]'); if (!hit) return null; if (PONDER[hit.dataset.ponder]) return hit; node = hit.parentElement; } return null; };
+      const isTyping = el => { if (!el || el.nodeType !== 1) return false; if (el.isContentEditable) return true; const tag = el.tagName; if (tag === 'TEXTAREA' || tag === 'SELECT') return true; if (tag !== 'INPUT') return false; return !['checkbox', 'radio', 'button', 'submit', 'reset', 'range', 'color', 'file', 'image'].includes(String(el.type).toLowerCase()); };
+
+      // 提示胶囊：键帽 + 思索/进入思索 + 目标名；按住时从左到右擦满
+      const capsule = document.createElement('div'); capsule.className = 'pd-capsule'; capsule.setAttribute('aria-hidden', 'true');
+      capsule.innerHTML = '<div class="pd-pill"><div class="pd-wipe"></div><span class="pd-keys"></span><span class="pd-cell"><span class="pd-rest">思索</span><span class="pd-hold">进入思索</span></span><b class="pd-name"></b></div>';
+      document.body.appendChild(capsule);
+      const pointer = { x: window.innerWidth / 2, y: window.innerHeight / 2, el: null };
+      const placeCapsule = () => {
+        if (capsule.dataset.place === 'page') return;
+        const w = capsule.offsetWidth || 180; const h = capsule.offsetHeight || 32;
+        let x = Math.min(window.innerWidth - w - 8, pointer.x + 12); let y = pointer.y + 12;
+        if (y > window.innerHeight - h - 8) y = Math.max(8, pointer.y - 12 - h);
+        capsule.style.left = `${Math.max(8, x)}px`; capsule.style.top = `${Math.max(8, y)}px`;
+      };
+      let hold = null;
+      function startHold(kind, target) {
+        if (hold) return;
+        const id = kind === 'page' ? 'page' : target.dataset.ponder;
+        capsule.dataset.place = kind === 'page' ? 'page' : 'cursor';
+        capsule.querySelector('.pd-keys').innerHTML = keycaps(kind === 'page' ? `${MOD} G` : 'G');
+        capsule.querySelector('.pd-rest').textContent = kind === 'page' ? '思索整页' : '思索';
+        capsule.querySelector('.pd-name').textContent = PONDER[id].name;
+        const cell = capsule.querySelector('.pd-cell'); cell.style.width = '';
+        capsule.classList.remove('holding'); capsule.classList.add('show'); placeCapsule();
+        const rest = capsule.querySelector('.pd-rest').offsetWidth; const full = capsule.querySelector('.pd-hold').offsetWidth;
+        if (rest && full) cell.style.width = `${rest}px`;
+        void capsule.offsetWidth; // 先落到起点，再开始擦除
+        capsule.classList.add('holding'); if (rest && full > rest) cell.style.width = `${full}px`;
+        hold = { kind, id, target, timer: setTimeout(() => { const done = hold; hold = null; capsule.classList.remove('show', 'holding'); if (done.kind === 'page') openPonder('page', null); else if (targetOf(pointer.el) === done.target) openPonder(done.id, done.target); }, 400) };
+      }
+      function cancelHold() { if (!hold) return; clearTimeout(hold.timer); hold = null; capsule.classList.remove('holding', 'show'); }
+      const onPointer = event => {
+        pointer.x = event.clientX; pointer.y = event.clientY; pointer.el = event.target;
+        if (hold && hold.kind === 'target' && targetOf(event.target) !== hold.target) cancelHold();
+        if (hold) placeCapsule();
+        if (picking) highlightPick(targetOf(event.target));
+      };
+      document.addEventListener('pointermove', onPointer, { passive: true });
+      document.addEventListener('mousemove', onPointer, { passive: true });
+      document.addEventListener('pointerover', event => { pointer.el = event.target; if (picking) highlightPick(targetOf(event.target)); }, { passive: true });
+
+      // 讲解层：遮罩 + 聚焦框 + 文字块 + 章节时间线 + 键位图例
+      let lesson = null;
+      function buildLayer(host, lessonDef, id) {
+        const layer = document.createElement('div'); layer.className = 'pd-layer'; layer.setAttribute('role', 'dialog'); layer.setAttribute('aria-modal', 'true'); layer.setAttribute('aria-label', `思索：${lessonDef.name}`); layer.dataset.lesson = id;
+        layer.innerHTML = `<div class="pd-catch"></div><div class="pd-frame empty"><b class="pd-tag"></b></div><div class="pd-card" data-pos="bottom" tabindex="-1"><div class="pd-top"><div class="pd-title">${SVG.bulb}<span>思索</span><b>${escapeHtml(lessonDef.name)}</b></div><button class="pd-tbtn pd-exit" type="button">${keycaps('Esc')}退出</button></div><div class="pd-line"><b class="pd-count"></b><span class="pd-chapter"></span></div><div class="pd-caption" aria-live="polite"></div><div class="pd-transport"><div class="pd-ctrl"><button class="pd-ibtn pd-prev" type="button" aria-label="上一章">${SVG.prev}</button><button class="pd-ibtn pd-play" type="button" aria-label="暂停 / 播放">${SVG.pause}</button><button class="pd-ibtn pd-next" type="button" aria-label="下一章">${SVG.next}</button></div><div class="pd-timeline">${lessonDef.chapters.map((chapter, index) => `<div class="pd-seg"><button class="pd-seg-hit" type="button" data-chapter="${index}" aria-label="${index + 1} · ${escapeHtml(chapter.t)}"></button><span class="pd-seg-track"><i class="pd-seg-fill"></i></span><span class="pd-seg-tip" aria-hidden="true">${index + 1} · ${escapeHtml(chapter.t)}</span></div>`).join('')}</div></div><div class="pd-legend"><span>${keycaps('← →')}章节</span><span>${keycaps('Space')}暂停</span><span>${keycaps('Esc')}退出</span><span>${keycaps('G')}悬停按住，思索单个板块</span></div></div>`;
+        host.appendChild(layer);
+        return layer;
+      }
+      const chapterMs = chapter => Math.max(4500, Math.min(14000, 2600 + String(chapter.x).length * 95));
+      function openPonder(id, target) {
+        if (!PONDER[id]) return;
+        if (lesson) closePonder();
+        stopPick();
+        const dialog = target ? target.closest('dialog[open]') : document.querySelector('dialog[open]');
+        if (id === 'page' && dialog && dialog.dataset.ponder && PONDER[dialog.dataset.ponder]) { id = dialog.dataset.ponder; target = dialog; }
+        const def = PONDER[id];
+        const host = (target && target.closest('dialog[open]')) || (id === 'page' ? null : document.querySelector('dialog[open]')) || document.body;
+        const layer = buildLayer(host, def, id);
+        lesson = { id, def, target, layer, index: -1, elapsed: 0, playing: true, last: now(), loop: 0, saved: { tab: currentTab, sub: currentSub }, focusBack: document.activeElement, openedMenu: null, anchor: null };
+        menus.forEach(menu => { menu.open = false; });
+        layer.querySelector('.pd-exit').addEventListener('click', closePonder);
+        layer.querySelector('.pd-prev').addEventListener('click', () => goChapter(lesson.index - 1));
+        layer.querySelector('.pd-next').addEventListener('click', () => goChapter(lesson.index + 1));
+        layer.querySelector('.pd-play').addEventListener('click', togglePlay);
+        layer.querySelectorAll('[data-chapter]').forEach(button => button.addEventListener('click', () => goChapter(Number(button.dataset.chapter))));
+        document.body.classList.add('pd-open');
+        goChapter(0);
+        try { layer.querySelector('.pd-card').focus({ preventScroll: true }); } catch (_) {}
+        const tick = () => {
+          if (!lesson) return;
+          const t = now(); const dt = Math.min(100, t - lesson.last); lesson.last = t;
+          const chapter = lesson.def.chapters[lesson.index]; const total = chapterMs(chapter);
+          if (lesson.playing) { lesson.elapsed += dt; if (lesson.elapsed >= total) { if (lesson.index < lesson.def.chapters.length - 1) { goChapter(lesson.index + 1); } else { lesson.elapsed = total; setPlaying(false, true); } } }
+          const fill = lesson.layer.querySelector('.pd-seg[data-current] .pd-seg-fill'); if (fill) fill.style.transform = `scaleX(${Math.min(1, lesson.elapsed / total)})`;
+          placeFrame();
+          lesson.loop = raf(tick);
+        };
+        lesson.loop = raf(tick);
+      }
+      function resolveAnchor(chapter) {
+        const scope = lesson.target || document;
+        let el = null;
+        if (chapter.at) { try { el = (lesson.target && lesson.target.querySelector(chapter.at)) || document.querySelector(chapter.at); } catch (_) { el = null; } }
+        if (!el) el = lesson.target;
+        while (el && el !== document.body && !visible(el)) el = el.parentElement;
+        return el && el !== document.body ? el : (scope !== document ? scope : null);
+      }
+      function goChapter(index) {
+        if (!lesson) return;
+        const chapters = lesson.def.chapters;
+        index = Math.max(0, Math.min(chapters.length - 1, index));
+        const chapter = chapters[index];
+        lesson.index = index; lesson.elapsed = 0; lesson.last = now();
+        if (lesson.openedMenu && lesson.openedMenu.id !== chapter.open) { lesson.openedMenu.open = false; lesson.openedMenu = null; }
+        if (chapter.go) { const [tab, sub] = chapter.go.split('/'); showTab(tab, false); if (sub) showSub(sub, false); }
+        if (chapter.open && $(chapter.open)) { lesson.openedMenu = $(chapter.open); lesson.openedMenu.open = true; }
+        const layer = lesson.layer;
+        layer.querySelector('.pd-count').textContent = `${index + 1} / ${chapters.length}`;
+        layer.querySelector('.pd-chapter').textContent = chapter.t;
+        const caption = layer.querySelector('.pd-caption'); caption.textContent = chapter.x; caption.classList.remove('pd-swap'); void caption.offsetWidth; caption.classList.add('pd-swap');
+        layer.querySelectorAll('.pd-seg').forEach((seg, i) => { seg.toggleAttribute('data-current', i === index); seg.toggleAttribute('data-past', i < index); const fill = seg.querySelector('.pd-seg-fill'); if (fill) fill.style.transform = ''; const hit = seg.querySelector('.pd-seg-hit'); if (i === index) hit.setAttribute('aria-current', 'step'); else hit.removeAttribute('aria-current'); });
+        layer.querySelector('.pd-prev').disabled = index === 0; layer.querySelector('.pd-next').disabled = index === chapters.length - 1;
+        lesson.anchor = resolveAnchor(chapter);
+        const tag = layer.querySelector('.pd-tag'); tag.textContent = chapter.t;
+        if (lesson.anchor && lesson.anchor.scrollIntoView) { const rect = lesson.anchor.getBoundingClientRect(); const card = layer.querySelector('.pd-card'); const room = window.innerHeight - (card.offsetHeight || 220) - 40; if (rect.top < 8 || rect.bottom > room) { try { lesson.anchor.scrollIntoView({ block: rect.height > room ? 'start' : 'center', behavior: reducedMotion() ? 'auto' : 'smooth' }); } catch (_) { lesson.anchor.scrollIntoView(); } } }
+        setPlaying(true);
+        placeFrame();
+      }
+      function placeFrame() {
+        if (!lesson) return;
+        const frame = lesson.layer.querySelector('.pd-frame'); const card = lesson.layer.querySelector('.pd-card');
+        const el = lesson.anchor;
+        if (!el || !el.getBoundingClientRect) { frame.classList.add('empty'); return; }
+        const r = el.getBoundingClientRect(); const pad = 6; const vw = window.innerWidth; const vh = window.innerHeight;
+        if (!r.width && !r.height) { frame.classList.add('empty'); return; }
+        const left = Math.max(4, r.left - pad); const top = Math.max(4, r.top - pad); const right = Math.min(vw - 4, r.right + pad); const bottom = Math.min(vh - 4, r.bottom + pad);
+        frame.classList.remove('empty');
+        frame.style.left = `${left}px`; frame.style.top = `${top}px`; frame.style.width = `${Math.max(0, right - left)}px`; frame.style.height = `${Math.max(0, bottom - top)}px`;
+        frame.classList.toggle('tag-below', top < 28 && bottom + 28 < vh); frame.classList.toggle('tag-inside', top < 28 && bottom + 28 >= vh);
+        const cardH = card.offsetHeight || 220; const wantTop = bottom > vh - cardH - 24 && top > cardH + 24;
+        const pos = wantTop ? 'top' : 'bottom'; if (card.dataset.pos !== pos) card.dataset.pos = pos;
+      }
+      function setPlaying(playing, ended = false) {
+        if (!lesson) return; lesson.playing = playing; lesson.ended = ended;
+        const button = lesson.layer.querySelector('.pd-play'); button.innerHTML = playing ? SVG.pause : ended ? SVG.replay : SVG.play; button.setAttribute('aria-label', playing ? '暂停' : ended ? '重播' : '播放');
+      }
+      function togglePlay() { if (!lesson) return; if (lesson.ended) { goChapter(0); return; } lesson.last = now(); setPlaying(!lesson.playing); }
+      function closePonder() {
+        if (!lesson) return;
+        const done = lesson; lesson = null;
+        caf(done.loop);
+        if (done.openedMenu) done.openedMenu.open = false;
+        done.layer.remove();
+        document.body.classList.remove('pd-open');
+        showTab(done.saved.tab, false); showSub(done.saved.sub, false);
+        if (done.focusBack && done.focusBack.focus && done.focusBack.isConnected) { try { done.focusBack.focus({ preventScroll: true }); } catch (_) {} }
+      }
+      document.querySelectorAll('dialog').forEach(dialog => dialog.addEventListener('cancel', event => { if (lesson && dialog.contains(lesson.layer)) { event.preventDefault(); closePonder(); } }));
+      document.querySelectorAll('dialog').forEach(dialog => dialog.addEventListener('close', () => { if (lesson && dialog.contains(lesson.layer)) closePonder(); }));
+
+      // 触屏 / 鼠标入口：点“思索”进入点选模式，再点一个板块
+      let picking = false; let pickHl = null; let pickBar = null;
+      function highlightPick(el) { if (pickHl === el) return; if (pickHl) pickHl.classList.remove('pd-pick-hl'); pickHl = el; if (el) el.classList.add('pd-pick-hl'); }
+      function startPick() {
+        if (picking) return; picking = true; document.body.classList.add('pd-picking'); $('ponderButton').setAttribute('aria-pressed', 'true');
+        pickBar = document.createElement('div'); pickBar.className = 'pd-pickbar'; pickBar.innerHTML = '<span>点一个板块查看说明</span><button class="btn" type="button" data-pick-page>整页讲解</button><button class="btn ghost" type="button" data-pick-cancel>取消</button>';
+        document.body.appendChild(pickBar);
+        pickBar.querySelector('[data-pick-page]').addEventListener('click', event => { event.stopPropagation(); stopPick(); openPonder('page', null); });
+        pickBar.querySelector('[data-pick-cancel]').addEventListener('click', event => { event.stopPropagation(); stopPick(); });
+      }
+      function stopPick() { if (!picking) return; picking = false; document.body.classList.remove('pd-picking'); $('ponderButton').setAttribute('aria-pressed', 'false'); highlightPick(null); if (pickBar) pickBar.remove(); pickBar = null; }
+      $('ponderButton').addEventListener('click', event => { event.stopPropagation(); if (picking) stopPick(); else startPick(); });
+      document.addEventListener('click', event => {
+        if (!picking || (pickBar && pickBar.contains(event.target)) || event.target.closest('#ponderButton')) return;
+        const target = targetOf(event.target); event.preventDefault(); event.stopImmediatePropagation();
+        if (target) openPonder(target.dataset.ponder, target); else stopPick();
+      }, true);
+
+      // 键盘：悬停后按住 G 思索该目标；按住 Ctrl/⌘+G 思索整页；讲解中 ←/→ 换章、空格暂停、Esc 退出
+      const isG = event => event.code === 'KeyG' || String(event.key).toLowerCase() === 'g';
+      window.addEventListener('keydown', event => {
+        if (lesson) {
+          const keys = { ArrowLeft: () => goChapter(lesson.index - 1), ArrowRight: () => goChapter(lesson.index + 1), Escape: closePonder, ' ': togglePlay, Spacebar: togglePlay };
+          const handler = keys[event.key];
+          if (handler) { event.preventDefault(); event.stopPropagation(); if (!event.repeat || event.key !== ' ') handler(); }
+          else if (isG(event)) event.preventDefault();
+          return;
+        }
+        if (picking && event.key === 'Escape') { event.preventDefault(); stopPick(); return; }
+        if (!isG(event) || event.isComposing) return;
+        const mod = isMac ? event.metaKey : event.ctrlKey;
+        if (mod && !event.altKey && !event.shiftKey) { event.preventDefault(); if (!hold) startHold('page', null); return; }
+        if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+        if (isTyping(event.target) || isTyping(document.activeElement)) return;
+        const target = targetOf(pointer.el);
+        if (!target) return;
+        event.preventDefault();
+        if (!hold) startHold('target', target);
+      }, true);
+      window.addEventListener('keyup', event => { if (!hold) return; if (isG(event) || (hold.kind === 'page' && (event.key === 'Control' || event.key === 'Meta'))) cancelHold(); }, true);
+      window.addEventListener('blur', cancelHold);
+      window.addEventListener('resize', () => { if (lesson) placeFrame(); });
+
+      window.__nsPonder = { open: openPonder, close: closePonder, targets: PONDER, showTab, showSub, get lesson() { return lesson; } };
     })();
   </script>
 </body>
