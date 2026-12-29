@@ -228,7 +228,8 @@
     .file-main { display: flex; align-items: center; gap: 12px; min-width: 0; }
     .thumb { flex: 0 0 42px; height: 42px; display: flex; align-items: center; justify-content: center; overflow: hidden; border-radius: 8px; background: var(--pv); color: var(--t2); }
     .thumb img { width: 100%; height: 100%; object-fit: cover; }
-    .thumb .file-icon { font: 600 9px/1 var(--sans); }
+    .thumb .file-icon { display: block; width: 30px; height: 30px; filter: drop-shadow(0 1px 1px rgba(0,0,0,.12)); }
+    .thumb:has(.file-icon) { background: transparent; }
     .file-copy { min-width: 0; }
     .file-name { display: block; font: 500 14px/1.3 var(--sans); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .file-meta { display: block; margin-top: 3px; font-size: 12px; color: var(--t2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -401,7 +402,7 @@
         <svg class="logo" viewBox="0 0 64 64" role="img" aria-label="姓名文件查找器"><rect width="64" height="64" rx="15" fill="#1c1c20"/><path d="M14 13a4 4 0 0 1 4-4h16.5L45 19.5V45a4 4 0 0 1-4 4H18a4 4 0 0 1-4-4z" fill="#f4f4f5"/><path d="M34.5 9v7.5a3 3 0 0 0 3 3H45z" fill="#c4c4cc"/><rect x="19" y="19" width="10" height="3" rx="1.5" fill="#a1a1aa"/><rect x="19" y="26" width="17" height="3" rx="1.5" fill="#a1a1aa"/><rect x="19" y="33" width="8" height="3" rx="1.5" fill="#a1a1aa"/><path d="M47.5 47.5l7 7" stroke="#ffb224" stroke-width="5.5" stroke-linecap="round"/><circle cx="40" cy="40" r="11" fill="#1c1c20" stroke="#ffb224" stroke-width="4"/><circle cx="40" cy="37" r="3.3" fill="#ffb224"/><path d="M34.2 46.2a5.8 5.8 0 0 1 11.6 0z" fill="#ffb224"/></svg>
         <div>
           <h1>姓名文件查找器</h1>
-          <div id="heroEyebrow" class="eyebrow" aria-live="polite"><span id="connectionDot" class="status-dot"></span><span id="connectionLabel" class="connection-label">正在连接</span><span aria-hidden="true">·</span><span id="pluginVersion">v1.14.0</span></div>
+          <div id="heroEyebrow" class="eyebrow" aria-live="polite"><span id="connectionDot" class="status-dot"></span><span id="connectionLabel" class="connection-label">正在连接</span><span aria-hidden="true">·</span><span id="pluginVersion">v1.14.1</span></div>
         </div>
       </div>
       <div class="top-actions">
@@ -951,6 +952,33 @@
         const nested = file && file.source && typeof file.source === 'object' ? file.source : {};
         return text(file.source_name || file.source_label || file.sender_name || file.sender || file.chat_name || file.chat_id || nested.sender_name || nested.sender_id || nested.chat_name || nested.chat_id || nested.unified_msg_origin || nested.message_id);
       };
+      const FILE_ICON_KINDS = {
+        pdf: { c: '#e5484d', g: '<path d="M10 17.5c1.6-3.2 2.6-6 2.4-8.2-.1-1.3-1.4-1.3-1.5 0-.3 2.4 2.3 6.2 4.9 7.5 1.2.6 1.9-.6.7-1.1-2-.8-5.7-.3-7.9 1.2-1.1.8-.4 1.7.4.6z" fill="none" stroke="#fff" stroke-width="1.15" stroke-linejoin="round"/>' },
+        word: { c: '#2f6fe4', g: '<path d="M8 9l1.6 7 2.4-6 2.4 6L16 9" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>' },
+        sheet: { c: '#1f9d55', g: '<rect x="7.5" y="9" width="9" height="8" rx="1" fill="none" stroke="#fff" stroke-width="1.3"/><path d="M7.5 11.7h9M7.5 14.3h9M10.8 9v8" stroke="#fff" stroke-width="1.3"/>' },
+        slide: { c: '#e5762a', g: '<path d="M12 9.2a3.8 3.8 0 1 0 3.8 3.8H12z" fill="#fff"/><path d="M13.2 8a3.6 3.6 0 0 1 3.6 3.6h-3.6z" fill="#fff" opacity=".7"/>' },
+        image: { c: '#8e4ec6', g: '<circle cx="9.6" cy="10.6" r="1.4" fill="#fff"/><path d="M7 17l3.2-3.4 2 2 2.3-3L17 17z" fill="#fff"/>' },
+        archive: { c: '#b58a1b', g: '<path d="M12 4v2m0 1.2v2m0 1.2v2" stroke="#fff" stroke-width="1.6" stroke-linecap="square" stroke-dasharray="1.2 1.2"/><rect x="10.3" y="12.6" width="3.4" height="4.2" rx=".8" fill="none" stroke="#fff" stroke-width="1.3"/><path d="M10.3 14.8h3.4" stroke="#fff" stroke-width="1.1"/>' },
+        text: { c: '#6b7280', g: '<path d="M8 10h8M8 12.6h8M8 15.2h5" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/>' },
+        code: { c: '#0e8a8a', g: '<path d="M10 10l-2.4 3 2.4 3M14 10l2.4 3-2.4 3" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>' },
+        other: { c: '#8b8d98', g: '<circle cx="9" cy="13" r="1" fill="#fff"/><circle cx="12" cy="13" r="1" fill="#fff"/><circle cx="15" cy="13" r="1" fill="#fff"/>' },
+      };
+      const fileIconKind = file => {
+        const n = text(file.name || file.filename).toLowerCase(); const m = text(file.mime_type || file.mime || file.content_type).toLowerCase();
+        if (isImage(file)) return 'image';
+        if (/\.pdf$/.test(n) || m.includes('pdf')) return 'pdf';
+        if (isSpreadsheet(file)) return 'sheet';
+        if (isPresentation(file)) return 'slide';
+        if (isArchive(file)) return 'archive';
+        if (/\.(docx?|docm|odt|rtf|wps)$/.test(n) || /word|opendocument\.text/.test(m)) return 'word';
+        if (/\.(json|xml|html?|js|py|ya?ml)$/.test(n)) return 'code';
+        if (/\.(txt|md|log|epub)$/.test(n) || m.startsWith('text/')) return 'text';
+        return 'other';
+      };
+      const fileIconSvg = file => {
+        const k = FILE_ICON_KINDS[fileIconKind(file)] || FILE_ICON_KINDS.other;
+        return `<svg class="file-icon" data-kind="${fileIconKind(file)}" viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" focusable="false"><path d="M5 3.5A1.5 1.5 0 0 1 6.5 2h8L20 7.5v13a1.5 1.5 0 0 1-1.5 1.5h-12A1.5 1.5 0 0 1 5 20.5z" fill="${k.c}"/><path d="M14.5 2v4A1.5 1.5 0 0 0 16 7.5h4z" fill="#fff" opacity=".38"/>${k.g}</svg>`;
+      };
       const typeName = file => isImage(file) ? '图片' : isSpreadsheet(file) ? '表格' : isPresentation(file) ? '演示文稿' : isArchive(file) ? '压缩文件' : isDocument(file) ? '文档' : '其他';
       const archiveErrors = file => Array.isArray(file.archive_errors) ? file.archive_errors.map(String).filter(item => !item.startsWith('共 ')) : [];
       const archiveLimited = file => file.archive_extraction_status === 'partial' || archiveErrors(file).length > 0;
@@ -1047,7 +1075,7 @@
         const shown = hidden ? state.filtered.slice(0, COLLAPSE_AT) : state.filtered;
         els.list.innerHTML = shown.map(file => {
           const id = fileId(file); const image = isImage(file); const url = fileUrl(file); const checked = state.selected.has(id) ? ' checked' : ''; const captured = file.captured_at || file.created_at || file.timestamp || file.updated_at;
-          const thumb = image && url ? `<img src="${escape(url)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<span class="file-icon">${escape(typeName(file).toUpperCase())}</span>`;
+          const thumb = image && url ? `<img src="${escape(url)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : fileIconSvg(file);
           return `<article class="file-card" tabindex="0" data-id="${escape(id)}"><input class="check" type="checkbox" data-select="${escape(id)}" aria-label="选择 ${escape(fileName(file))}"${checked}><div class="file-main"><div class="thumb">${thumb}</div><div class="file-copy"><span class="file-name" title="${escape(fileName(file))}">${escape(fileName(file))}</span><span class="file-meta">${escape(text(file.mime_type || file.mime || typeName(file)))} · ${escape(statusName(file))}${captured ? ` · ${escape(formatDate(captured))}` : ''}</span></div></div><div class="cell"><span class="type-pill ${image ? 'image' : isDocument(file) ? '' : 'other'}">${typeName(file)}</span></div><div class="cell">${escape(formatSize(file.size || file.bytes || file.file_size))}</div><div class="cell source" title="${escape(source(file))}">${escape(source(file))}</div><div class="row-actions"><button class="icon-button" type="button" data-preview="${escape(id)}" title="预览" aria-label="预览 ${escape(fileName(file))}">查看</button><button class="icon-button delete" type="button" data-delete="${escape(id)}" title="删除" aria-label="删除 ${escape(fileName(file))}">删</button></div></article>`;
         }).join('') + (state.filtered.length > COLLAPSE_AT ? `<button class="collapse-toggle" type="button" data-collapse>${hidden ? `展开其余 ${hidden} 个文件` : '收起'}</button>` : '');
         updateStats();
